@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FF6B00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SRL Track Pro">
+<meta name="description" content="Shree Ram Logistics Fleet Management System">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>SRL Track Pro</title>
+<style>
+:root{--orange:#FF6B00;--orange-dark:#CC5500;--orange-light:#FF8C33;--bg-primary:#0D0D0D;--bg-secondary:#161616;--bg-card:#1E1E1E;--bg-input:#252525;--text-primary:#F5F5F5;--text-secondary:#A0A0A0;--text-muted:#666;--border:#2A2A2A;--success:#22C55E;--warning:#F59E0B;--danger:#EF4444;--info:#3B82F6;--radius:12px;--radius-sm:8px;--shadow:0 4px 20px rgba(0,0,0,0.4);--shadow-orange:0 4px 20px rgba(255,107,0,0.3);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg-primary);color:var(--text-primary);}
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0D0D0D 0%,#1a0a00 50%,#0D0D0D 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.5s;}
+#splash.hide{opacity:0;pointer-events:none;}
+.splash-logo{width:120px;height:120px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#000;letter-spacing:-2px;box-shadow:0 0 60px rgba(255,107,0,0.6),0 0 120px rgba(255,107,0,0.3);animation:logoScale 0.6s ease 0.3s both;}
+@keyframes logoScale{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.splash-title{margin-top:24px;font-size:28px;font-weight:800;letter-spacing:2px;animation:slideUp 0.5s ease 0.8s both;}
+.splash-subtitle{margin-top:8px;font-size:13px;color:var(--orange);letter-spacing:4px;text-transform:uppercase;animation:slideUp 0.5s ease 1s both;}
+.splash-bar{margin-top:48px;width:200px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;animation:slideUp 0.5s ease 1.2s both;}
+.splash-bar-fill{height:100%;background:var(--orange);animation:barFill 2.8s ease 1s forwards;border-radius:2px;}
+@keyframes barFill{from{width:0;}to{width:100%;}}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+/* SCREENS */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+/* LOGIN */
+#loginScreen{background:linear-gradient(160deg,#0D0D0D 0%,#1a0a00 60%,#0D0D0D 100%);align-items:center;justify-content:center;padding:24px;}
+.login-card{width:100%;max-width:380px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:36px 28px;box-shadow:var(--shadow-orange);}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo .logo-circle{width:80px;height:80px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#000;margin:0 auto 12px;box-shadow:0 0 30px rgba(255,107,0,0.4);}
+.login-logo h2{font-size:22px;font-weight:800;}
+.login-logo p{font-size:11px;color:var(--orange);letter-spacing:3px;text-transform:uppercase;margin-top:4px;}
+/* FORMS */
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:6px;letter-spacing:0.5px;text-transform:uppercase;}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text-primary);font-size:15px;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--orange);}
+.form-group select option{background:var(--bg-card);}
+.form-group textarea{resize:vertical;min-height:80px;}
+/* BUTTONS */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+.btn-primary{background:var(--orange);color:#000;}
+.btn-primary:active{background:var(--orange-dark);transform:scale(0.98);}
+.btn-secondary{background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border);}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid rgba(239,68,68,0.3);}
+.btn-success{background:rgba(34,197,94,0.15);color:var(--success);border:1px solid rgba(34,197,94,0.3);}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:6px;}
+.btn-full{width:100%;}
+.btn-icon{background:none;border:none;color:var(--text-secondary);cursor:pointer;padding:8px;border-radius:50%;transition:all 0.2s;font-size:16px;}
+.btn-icon:hover,.btn-icon:active{color:var(--orange);background:rgba(255,107,0,0.1);}
+/* APP LAYOUT */
+#appScreen{background:var(--bg-primary);}
+.app-header{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:100;gap:8px;}
+.logo-sm{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.logo-circle-sm{width:34px;height:34px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#000;flex-shrink:0;}
+/* GLOBAL SEARCH */
+.global-search-wrap{flex:1;position:relative;}
+.global-search-input{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:20px;padding:8px 14px 8px 34px;color:var(--text-primary);font-size:13px;outline:none;transition:border-color 0.2s;}
+.global-search-input:focus{border-color:var(--orange);}
+.global-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text-muted);pointer-events:none;}
+.search-results-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;z-index:2000;max-height:320px;overflow-y:auto;box-shadow:var(--shadow);display:none;}
+.search-results-dropdown.active{display:block;}
+.search-result-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;transition:background 0.15s;}
+.search-result-item:last-child{border-bottom:none;}
+.search-result-item:hover,.search-result-item:active{background:rgba(255,107,0,0.1);}
+.search-result-icon{font-size:18px;width:28px;text-align:center;}
+.search-result-text{flex:1;}
+.search-result-title{font-size:13px;font-weight:600;}
+.search-result-sub{font-size:11px;color:var(--text-secondary);}
+.header-actions{display:flex;gap:2px;flex-shrink:0;}
+/* INSTALL BANNER */
+#installBanner{background:linear-gradient(135deg,var(--orange-dark),var(--orange));padding:10px 16px;display:none;align-items:center;gap:10px;flex-shrink:0;}
+#installBanner.show{display:flex;}
+/* NAV */
+.bottom-nav{background:var(--bg-secondary);border-top:1px solid var(--border);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));flex-shrink:0;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 4px;cursor:pointer;transition:all 0.2s;border:none;background:none;color:var(--text-muted);}
+.nav-item.active{color:var(--orange);}
+.nav-icon{font-size:20px;}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:0.3px;}
+/* PAGES */
+.main-content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.page{display:none;padding:14px;padding-bottom:80px;}
+.page.active{display:block;}
+/* CARDS */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.card-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.section-title{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.stat-card:active{transform:scale(0.97);}
+.stat-card.orange{border-color:rgba(255,107,0,0.3);background:rgba(255,107,0,0.05);}
+.stat-card.green{border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.05);}
+.stat-card.blue{border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.05);}
+.stat-card.red{border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.05);}
+.stat-number{font-size:28px;font-weight:900;}
+.stat-label{font-size:11px;color:var(--text-secondary);margin-top:4px;}
+.stat-card.orange .stat-number{color:var(--orange);}
+.stat-card.green .stat-number{color:var(--success);}
+.stat-card.blue .stat-number{color:var(--info);}
+.stat-card.red .stat-number{color:var(--danger);}
+/* LIST */
+.list-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all 0.2s;}
+.list-item:active{border-color:var(--orange);}
+.item-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.item-icon.orange{background:rgba(255,107,0,0.15);}
+.item-icon.blue{background:rgba(59,130,246,0.15);}
+.item-icon.green{background:rgba(34,197,94,0.15);}
+.item-icon.purple{background:rgba(168,85,247,0.15);}
+.item-icon.red{background:rgba(239,68,68,0.15);}
+.item-info{flex:1;min-width:0;}
+.item-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-sub{font-size:11px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-actions{display:flex;gap:2px;flex-shrink:0;}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:0.3px;text-transform:uppercase;white-space:nowrap;}
+.badge-orange{background:rgba(255,107,0,0.2);color:var(--orange);}
+.badge-green{background:rgba(34,197,94,0.2);color:var(--success);}
+.badge-red{background:rgba(239,68,68,0.2);color:var(--danger);}
+.badge-blue{background:rgba(59,130,246,0.2);color:var(--info);}
+.badge-yellow{background:rgba(245,158,11,0.2);color:var(--warning);}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.active{display:flex;}
+.modal{background:var(--bg-secondary);border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;padding:18px;animation:modalSlide 0.3s ease;}
+@keyframes modalSlide{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.modal-title{font-size:16px;font-weight:800;}
+.modal-footer{display:flex;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.modal-footer .btn{flex:1;}
+/* TOAST */
+.toast-container{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;width:90%;max-width:340px;}
+.toast{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:11px 16px;margin-bottom:8px;font-size:13px;font-weight:500;box-shadow:var(--shadow);animation:toastIn 0.3s ease;display:flex;align-items:center;gap:8px;}
+@keyframes toastIn{from{transform:translateY(-20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.toast.success{border-color:var(--success);}
+.toast.error{border-color:var(--danger);}
+.toast.warning{border-color:var(--warning);}
+/* SEARCH BAR */
+.search-bar{display:flex;gap:8px;margin-bottom:12px;}
+.search-bar input{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text-primary);font-size:14px;outline:none;}
+.search-bar input:focus{border-color:var(--orange);}
+/* AI FAB */
+.ai-fab{position:fixed;bottom:82px;right:16px;z-index:500;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-dark));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 20px rgba(255,107,0,0.4);animation:fabPulse 2.5s ease infinite;}
+@keyframes fabPulse{0%,100%{box-shadow:0 4px 20px rgba(255,107,0,0.35);}50%{box-shadow:0 4px 32px rgba(255,107,0,0.7);}}
+/* AI PANEL */
+.ai-panel{position:fixed;bottom:0;left:0;right:0;z-index:800;background:var(--bg-secondary);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:14px;transform:translateY(100%);transition:transform 0.3s ease;max-height:62vh;display:flex;flex-direction:column;}
+.ai-panel.open{transform:translateY(0);}
+.ai-messages{flex:1;overflow-y:auto;margin-bottom:10px;min-height:80px;}
+.ai-msg{padding:9px 12px;border-radius:12px;margin-bottom:7px;font-size:13px;line-height:1.5;}
+.ai-msg.user{background:rgba(255,107,0,0.15);text-align:right;border-radius:12px 12px 0 12px;}
+.ai-msg.bot{background:var(--bg-input);border-radius:0 12px 12px 12px;}
+.ai-msg.typing{color:var(--text-muted);font-style:italic;}
+.ai-input-row{display:flex;gap:6px;flex-shrink:0;}
+.ai-input-row input{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:20px;padding:10px 14px;color:var(--text-primary);font-size:14px;outline:none;}
+.ai-input-row input:focus{border-color:var(--orange);}
+/* BILTY */
+.bilty-preview{background:#fff;color:#000;border-radius:var(--radius);padding:14px;margin:10px 0;font-family:Arial,sans-serif;font-size:11px;}
+.bilty-header{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:8px;}
+.bilty-company{font-size:17px;font-weight:900;letter-spacing:1px;}
+.bilty-table{width:100%;border-collapse:collapse;margin:6px 0;}
+.bilty-table td,.bilty-table th{border:1px solid #333;padding:3px 5px;}
+.bilty-table th{background:#333;color:#fff;}
+/* REMINDERS */
+.reminder-overdue{border-left:3px solid var(--danger);}
+.reminder-upcoming{border-left:3px solid var(--warning);}
+.reminder-ok{border-left:3px solid var(--success);}
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:12px;background:var(--bg-card);border-radius:10px;padding:4px;}
+.tab{flex:1;padding:7px;text-align:center;font-size:12px;font-weight:600;border-radius:7px;cursor:pointer;color:var(--text-secondary);transition:all 0.2s;border:none;background:none;}
+.tab.active{background:var(--orange);color:#000;}
+/* QUICK GRID */
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.quick-btn{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 8px;text-align:center;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.quick-btn:active{border-color:var(--orange);background:rgba(255,107,0,0.05);}
+.q-icon{font-size:22px;}
+.q-label{font-size:10px;font-weight:600;color:var(--text-secondary);}
+/* CHARTS */
+.chart-wrap{position:relative;width:100%;height:120px;margin:8px 0;}
+canvas.bar-chart{width:100%;height:100%;display:block;}
+/* VEHICLE PROFILE PAGE */
+#vehicleProfilePage .vp-header{background:linear-gradient(135deg,rgba(255,107,0,0.15),rgba(255,107,0,0.05));border:1px solid rgba(255,107,0,0.2);border-radius:var(--radius);padding:16px;margin-bottom:14px;}
+.vp-number{font-size:24px;font-weight:900;color:var(--orange);}
+.vp-config{font-size:13px;color:var(--text-secondary);margin-top:4px;}
+.doc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0;}
+.doc-card{background:var(--bg-input);border-radius:var(--radius-sm);padding:10px;text-align:center;font-size:11px;}
+.doc-status{font-size:18px;margin-bottom:4px;}
+.doc-label{color:var(--text-muted);margin-bottom:2px;}
+.doc-date{font-weight:700;font-size:11px;}
+/* TYRE LIFE */
+.tyre-life-bar{height:8px;background:var(--bg-input);border-radius:4px;overflow:hidden;margin:6px 0;}
+.tyre-life-fill{height:100%;border-radius:4px;transition:width 0.5s;}
+/* PAGINATION */
+.load-more-btn{display:block;width:100%;padding:12px;background:var(--bg-card);border:1px dashed var(--border);border-radius:10px;color:var(--text-secondary);font-size:13px;cursor:pointer;text-align:center;margin-top:6px;}
+/* UTILS */
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+.text-muted{color:var(--text-muted);font-size:12px;}
+.text-center{text-align:center;}
+.mt-8{margin-top:8px;}
+.mt-12{margin-top:12px;}
+.flex-between{display:flex;justify-content:space-between;align-items:center;}
+.empty-state{text-align:center;padding:40px 24px;color:var(--text-muted);}
+.empty-icon{font-size:44px;margin-bottom:10px;opacity:0.5;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.info-label{color:var(--text-secondary);}
+.info-value{font-weight:600;text-align:right;max-width:60%;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+@media print{.modal-overlay{position:static;background:none;}.modal{box-shadow:none;border:none;max-height:none;}.bilty-preview{margin:0;}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">SRL</div>
+  <div class="splash-title">SRL Track Pro</div>
+  <div class="splash-subtitle">Fleet Management System</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- LOGIN -->
+<div class="screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-circle">SRL</div>
+      <h2>SRL Track Pro</h2>
+      <p>Shree Ram Logistics</p>
+    </div>
+    <div class="form-group">
+      <label>Admin Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" maxlength="20">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">🔓 Login</button>
+    <p class="text-muted text-center mt-8" style="font-size:11px;">Default password: 8351</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="screen" id="appScreen">
+  <!-- Header -->
+  <div class="app-header">
+    <div class="logo-sm">
+      <div class="logo-circle-sm">SRL</div>
+    </div>
+    <div class="global-search-wrap">
+      <span class="global-search-icon">🔍</span>
+      <input class="global-search-input" id="globalSearch" placeholder="Search anything..." oninput="globalSearchDebounced()" onfocus="showSearchResults()" autocomplete="off">
+      <div class="search-results-dropdown" id="searchDropdown"></div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="openPage('remindersPage')" title="Reminders">🔔</button>
+      <button class="btn-icon" onclick="showSettings()" title="Settings">⚙️</button>
+      <button class="btn-icon" onclick="doLogout()" title="Logout">🚪</button>
+    </div>
+  </div>
+
+  <!-- PWA Install Banner -->
+  <div id="installBanner">
+    <span style="flex:1;font-size:13px;font-weight:600;color:#000;">📲 Install SRL Track Pro as App</span>
+    <button class="btn btn-sm" style="background:#000;color:#FF6B00;white-space:nowrap;" onclick="installPWA()">Install</button>
+    <button class="btn-icon" style="color:#000;" onclick="document.getElementById('installBanner').classList.remove('show')">✕</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="dashboardPage">
+      <div class="stats-grid">
+        <div class="stat-card orange" onclick="openPage('vehiclesPage')"><div class="stat-number" id="statVehicles">0</div><div class="stat-label">🚛 Vehicles</div></div>
+        <div class="stat-card red" onclick="openPage('remindersPage')"><div class="stat-number" id="statReminders">0</div><div class="stat-label">⚠️ Alerts</div></div>
+        <div class="stat-card blue" onclick="openPage('biltyPage')"><div class="stat-number" id="statBilty">0</div><div class="stat-label">📄 Bilties</div></div>
+        <div class="stat-card green" onclick="openPage('dieselPage')"><div class="stat-number" id="statDiesel">0</div><div class="stat-label">⛽ Fuel Logs</div></div>
+      </div>
+      <div class="quick-grid">
+        <div class="quick-btn" onclick="openPage('vehiclesPage')"><div class="q-icon">🚛</div><div class="q-label">Vehicles</div></div>
+        <div class="quick-btn" onclick="openPage('tyresPage')"><div class="q-icon">🔧</div><div class="q-label">Tyres</div></div>
+        <div class="quick-btn" onclick="openPage('greasingPage')"><div class="q-icon">🛢️</div><div class="q-label">Greasing</div></div>
+        <div class="quick-btn" onclick="openPage('servicePage')"><div class="q-icon">🔨</div><div class="q-label">Service</div></div>
+        <div class="quick-btn" onclick="openPage('dieselPage')"><div class="q-icon">⛽</div><div class="q-label">Diesel</div></div>
+        <div class="quick-btn" onclick="openPage('biltyPage')"><div class="q-icon">📄</div><div class="q-label">Bilty</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚠️ Overdue Alerts</div>
+          <button class="btn btn-sm btn-secondary" onclick="openPage('remindersPage')">View All</button>
+        </div>
+        <div id="dashReminders"><div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">No overdue alerts</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Recent Bilty</div>
+          <button class="btn btn-sm btn-secondary" onclick="openPage('biltyPage')">View All</button>
+        </div>
+        <div id="dashBilty"><div class="empty-state"><div class="empty-icon">📄</div><div class="empty-text">No bilties yet</div></div></div>
+      </div>
+    </div>
+
+    <!-- VEHICLES PAGE -->
+    <div class="page" id="vehiclesPage">
+      <div class="section-header">
+        <div class="section-title">🚛 Vehicles</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('vehicleModal')">+ Add</button>
+      </div>
+      <div class="search-bar"><input type="text" id="vehicleSearch" placeholder="Search vehicle number..." oninput="debouncedRender('renderVehicles')"></div>
+      <div id="vehiclesList"></div>
+    </div>
+
+    <!-- VEHICLE PROFILE PAGE -->
+    <div class="page" id="vehicleProfilePage">
+      <div class="section-header">
+        <button class="btn btn-secondary btn-sm" onclick="openPage('vehiclesPage')">← Back</button>
+        <div class="section-title" id="vpTitle">Vehicle Profile</div>
+        <button class="btn btn-primary btn-sm" id="vpEditBtn">✏️ Edit</button>
+      </div>
+      <div id="vehicleProfileContent"></div>
+    </div>
+
+    <!-- TYRES PAGE -->
+    <div class="page" id="tyresPage">
+      <div class="section-header">
+        <div class="section-title">🔧 Tyre Records</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('tyreModal')">+ Add</button>
+      </div>
+      <div class="search-bar"><input type="text" id="tyreSearch" placeholder="Search by vehicle..." oninput="debouncedRender('renderTyres')"></div>
+      <div id="tyresList"></div>
+    </div>
+
+    <!-- GREASING PAGE -->
+    <div class="page" id="greasingPage">
+      <div class="section-header">
+        <div class="section-title">🛢️ Greasing Records</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('greasingModal')">+ Add</button>
+      </div>
+      <div class="search-bar"><input type="text" id="greasingSearch" placeholder="Search by vehicle..." oninput="debouncedRender('renderGreasing')"></div>
+      <div id="greasingList"></div>
+    </div>
+
+    <!-- SERVICE PAGE -->
+    <div class="page" id="servicePage">
+      <div class="section-header">
+        <div class="section-title">🔨 Service History</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('serviceModal')">+ Add</button>
+      </div>
+      <div class="search-bar"><input type="text" id="serviceSearch" placeholder="Search by vehicle..." oninput="debouncedRender('renderService')"></div>
+      <div id="serviceList"></div>
+    </div>
+
+    <!-- DIESEL PAGE -->
+    <div class="page" id="dieselPage">
+      <div class="section-header">
+        <div class="section-title">⛽ Diesel Log</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('dieselModal')">+ Add</button>
+      </div>
+      <div class="search-bar"><input type="text" id="dieselSearch" placeholder="Search by vehicle/driver..." oninput="debouncedRender('renderDiesel')"></div>
+      <div id="dieselSummary" class="card" style="margin-bottom:12px;"></div>
+      <div class="card" style="margin-bottom:12px;" id="dieselChartCard"></div>
+      <div id="dieselList"></div>
+    </div>
+
+    <!-- BILTY PAGE -->
+    <div class="page" id="biltyPage">
+      <div class="section-header">
+        <div class="section-title">📄 Bilty Management</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('biltyModal')">+ New</button>
+      </div>
+      <div class="search-bar"><input type="text" id="biltySearch" placeholder="Search bilty no / truck / client..." oninput="debouncedRender('renderBilty')"></div>
+      <div id="biltyList"></div>
+    </div>
+
+    <!-- REMINDERS PAGE -->
+    <div class="page" id="remindersPage">
+      <div class="section-header">
+        <div class="section-title">🔔 Reminders</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('reminderModal')">+ Add</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="filterReminders('all',this)">All</button>
+        <button class="tab" onclick="filterReminders('overdue',this)">Overdue</button>
+        <button class="tab" onclick="filterReminders('upcoming',this)">Upcoming</button>
+        <button class="tab" onclick="filterReminders('done',this)">Done</button>
+      </div>
+      <div id="remindersList"></div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div class="page" id="reportsPage">
+      <div class="section-header"><div class="section-title">📊 Reports</div></div>
+      <div id="reportsContent"></div>
+    </div>
+
+  </div><!-- end main-content -->
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="openPage('dashboardPage')" id="nav-dashboard"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button>
+    <button class="nav-item" onclick="openPage('vehiclesPage')" id="nav-vehicles"><span class="nav-icon">🚛</span><span class="nav-label">Vehicles</span></button>
+    <button class="nav-item" onclick="openPage('biltyPage')" id="nav-bilty"><span class="nav-icon">📄</span><span class="nav-label">Bilty</span></button>
+    <button class="nav-item" onclick="openPage('remindersPage')" id="nav-reminders"><span class="nav-icon">🔔</span><span class="nav-label">Alerts</span></button>
+    <button class="nav-item" onclick="openPage('reportsPage')" id="nav-reports"><span class="nav-icon">📊</span><span class="nav-label">Reports</span></button>
+  </div>
+</div><!-- end appScreen -->
+
+<!-- AI FAB -->
+<button class="ai-fab" onclick="toggleAI()" id="aiFab">🤖</button>
+
+<!-- AI PANEL -->
+<div class="ai-panel" id="aiPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-shrink:0;">
+    <div style="font-size:15px;font-weight:800;">🤖 SRL Assistant</div>
+    <button class="btn-icon" onclick="toggleAI()">✕</button>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-msg bot">Hey there! 👋 I'm Sabi, your SRL fleet assistant! I'm here to help you manage the fleet like a pro. You can ask me things like:<br><br>🚛 "Show me all vehicles"<br>📄 "Open bilty section"<br>⛽ "How's the fuel usage?"<br>🔔 "Any overdue reminders?"<br><br>Or just chat — I got you! 😄</div>
+  </div>
+  <div class="ai-input-row">
+    <input type="text" id="aiInput" placeholder="Ask Sabi anything..." onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="btn btn-primary btn-sm" onclick="sendAI()">Send</button>
+    <button class="btn btn-secondary btn-sm" onclick="startVoice()" title="Voice input">🎤</button>
+  </div>
+</div>
+
+<!-- ====== MODALS ====== -->
+
+<!-- VEHICLE MODAL -->
+<div class="modal-overlay" id="vehicleModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="vehicleModalTitle">🚛 Add Vehicle</div><button class="btn-icon" onclick="closeModal('vehicleModal')">✕</button></div>
+    <input type="hidden" id="vehicleEditId">
+    <div class="form-row">
+      <div class="form-group"><label>Vehicle Number *</label><input type="text" id="vNumber" placeholder="RJ19GF7932" style="text-transform:uppercase;"></div>
+      <div class="form-group"><label>Configuration</label><select id="vConfig"><option value="6×4">6×4</option><option value="8×6">8×6</option><option value="10×8">10×8</option><option value="12×10">12×10</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Tonnage Capacity</label><input type="number" id="vTonnage" placeholder="42"></div>
+      <div class="form-group"><label>Registration Date</label><input type="date" id="vRegDate"></div>
+    </div>
+    <div class="form-group"><label>Chassis Number</label><input type="text" id="vChassis" placeholder="Chassis number"></div>
+    <div class="form-group"><label>Engine Number</label><input type="text" id="vEngine" placeholder="Engine number"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Insurance Expiry</label><input type="date" id="vInsurance"></div>
+      <div class="form-group"><label>Permit Expiry</label><input type="date" id="vPermit"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Pollution Expiry</label><input type="date" id="vPollution"></div>
+      <div class="form-group"><label>Fleet Owner</label><input type="text" id="vOwner" value="SHREE RAM LOGISTICS"></div>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="vNotes" placeholder="Additional notes..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('vehicleModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVehicle()">💾 Save Vehicle</button>
+    </div>
+  </div>
+</div>
+
+<!-- TYRE MODAL -->
+<div class="modal-overlay" id="tyreModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="tyreModalTitle">🔧 Add Tyre Record</div><button class="btn-icon" onclick="closeModal('tyreModal')">✕</button></div>
+    <input type="hidden" id="tyreEditId">
+    <div class="form-row">
+      <div class="form-group"><label>Vehicle *</label><select id="tVehicle"><option value="">Select Vehicle</option></select></div>
+      <div class="form-group"><label>Axle Position *</label><input type="text" id="tAxle" placeholder="e.g. Front-L, Rear-2R"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Tyre Brand</label><select id="tBrand"><option>MRF</option><option>CEAT</option><option>Michelin</option><option>Bridgestone</option><option>Apollo</option><option>JK Tyre</option><option>Other</option></select></div>
+      <div class="form-group"><label>Tyre Type</label><input type="text" id="tType" placeholder="Apple LD / 2LD"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Change Date</label><input type="date" id="tDate"></div>
+      <div class="form-group"><label>KM at Installation</label><input type="number" id="tKm" placeholder="KM at change"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Expected Life (KM)</label><input type="number" id="tExpectedLife" placeholder="e.g. 80000"></div>
+      <div class="form-group"><label>Cost (₹)</label><input type="number" id="tCost" placeholder="0"></div>
+    </div>
+    <div class="form-group"><label>Condition</label><select id="tCondition"><option value="good">Good</option><option value="worn">Worn</option><option value="damaged">Damaged</option></select></div>
+    <div class="form-group"><label>Previous Tyre / Note</label><input type="text" id="tPrev" placeholder="Previous tyre or lifespan note"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('tyreModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTyre()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- GREASING MODAL -->
+<div class="modal-overlay" id="greasingModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🛢️ Add Greasing Record</div><button class="btn-icon" onclick="closeModal('greasingModal')">✕</button></div>
+    <input type="hidden" id="greasingEditId">
+    <div class="form-row">
+      <div class="form-group"><label>Vehicle *</label><select id="gVehicle"><option value="">Select Vehicle</option></select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="gDate"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Location/Points</label><input type="text" id="gLocation" placeholder="All axles, 5th wheel..."></div>
+      <div class="form-group"><label>KM Reading</label><input type="number" id="gKm" placeholder="KM"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Mechanic</label><input type="text" id="gMechanic" placeholder="Name"></div>
+      <div class="form-group"><label>Cost (₹)</label><input type="number" id="gCost" placeholder="0"></div>
+    </div>
+    <div class="form-group"><label>Next Due Date</label><input type="date" id="gNextDue"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('greasingModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGreasing()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICE MODAL -->
+<div class="modal-overlay" id="serviceModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🔨 Add Service Record</div><button class="btn-icon" onclick="closeModal('serviceModal')">✕</button></div>
+    <input type="hidden" id="serviceEditId">
+    <div class="form-row">
+      <div class="form-group"><label>Vehicle *</label><select id="sVehicle"><option value="">Select Vehicle</option></select></div>
+      <div class="form-group"><label>Service Type</label><select id="sType"><option>Oil Change</option><option>Engine Service</option><option>Brake Service</option><option>Clutch Repair</option><option>Tyre Rotation</option><option>Electrical</option><option>Body Work</option><option>Full Service</option><option>Other</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Service Date</label><input type="date" id="sDate"></div>
+      <div class="form-group"><label>Next Service Date</label><input type="date" id="sNext"></div>
+    </div>
+    <div class="form-group"><label>Parts Used</label><input type="text" id="sParts" placeholder="Oil filter, brake pads..."></div>
+    <div class="form-row">
+      <div class="form-group"><label>Service Center</label><input type="text" id="sCenter" placeholder="Workshop name"></div>
+      <div class="form-group"><label>Mechanic</label><input type="text" id="sMechanic" placeholder="Name"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Cost (₹)</label><input type="number" id="sCost" placeholder="0"></div>
+      <div class="form-group"><label>KM Reading</label><input type="number" id="sKm" placeholder="KM"></div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="sDesc" placeholder="Service details..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('serviceModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveService()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- DIESEL MODAL -->
+<div class="modal-overlay" id="dieselModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">⛽ Add Diesel Log</div><button class="btn-icon" onclick="closeModal('dieselModal')">✕</button></div>
+    <input type="hidden" id="dieselEditId">
+    <div class="form-row">
+      <div class="form-group"><label>Vehicle *</label><select id="dVehicle"><option value="">Select Vehicle</option></select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="dDate"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Driver</label><input type="text" id="dDriver" placeholder="Driver name"></div>
+      <div class="form-group"><label>KM Before Fill</label><input type="number" id="dKmBefore" placeholder="KM before fill"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>KM After Trip</label><input type="number" id="dKm" placeholder="Current KM"></div>
+      <div class="form-group"><label>Liters *</label><input type="number" id="dLiters" placeholder="0" oninput="calcDiesel()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Rate per Liter (₹)</label><input type="number" id="dRate" placeholder="0" oninput="calcDiesel()"></div>
+      <div class="form-group"><label>Total Cost (₹)</label><input type="number" id="dTotal" placeholder="Auto" style="background:var(--bg-primary);" readonly></div>
+    </div>
+    <div class="form-group"><label>Fuel Station</label><input type="text" id="dStation" placeholder="Station name/location"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('dieselModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDiesel()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- BILTY MODAL -->
+<div class="modal-overlay" id="biltyModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="biltyModalTitle">📄 New Bilty</div><button class="btn-icon" onclick="closeModal('biltyModal')">✕</button></div>
+    <input type="hidden" id="biltyEditId">
+    <div class="form-row">
+      <div class="form-group"><label>Bilty No *</label><input type="text" id="bNo" placeholder="UTCL/370"></div>
+      <div class="form-group"><label>Date *</label><input type="date" id="bDate"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Truck Number *</label><select id="bTruck"><option value="">Select Vehicle</option></select></div>
+      <div class="form-group"><label>Driver Name</label><input type="text" id="bDriver" placeholder="Driver"></div>
+    </div>
+    <div class="form-group"><label>Client / Consignor</label><input type="text" id="bClient" placeholder="Client name"></div>
+    <div class="form-group"><label>Consignee (Receiver)</label><input type="text" id="bConsignee" placeholder="Consignee name & address"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Material Type</label><input type="text" id="bMaterial" placeholder="Cement, Steel..."></div>
+      <div class="form-group"><label>Weight (Tons)</label><input type="number" id="bWeight" placeholder="42"></div>
+    </div>
+    <div class="form-group"><label>Origin Address (From)</label><input type="text" id="bOrigin" placeholder="Full from address"></div>
+    <div class="form-group"><label>Destination Address (To)</label><input type="text" id="bDest" placeholder="Full to address"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Freight Rate (₹)</label><input type="number" id="bRate" placeholder="0" oninput="calcBilty()"></div>
+      <div class="form-group"><label>GST (%)</label><input type="number" id="bGst" placeholder="18" value="18" oninput="calcBilty()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Loading Charges (₹)</label><input type="number" id="bLoading" placeholder="0" oninput="calcBilty()"></div>
+      <div class="form-group"><label>Unloading Charges (₹)</label><input type="number" id="bUnloading" placeholder="0" oninput="calcBilty()"></div>
+    </div>
+    <div class="form-group"><label>Total Amount (₹)</label><input type="number" id="bTotal" readonly style="background:var(--bg-primary);" placeholder="Auto calculated"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Invoice No</label><input type="text" id="bInvoice" placeholder="Invoice no"></div>
+      <div class="form-group"><label>E-Way Bill No</label><input type="text" id="bEway" placeholder="E-Way bill no"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>LR No</label><input type="text" id="bLR" placeholder="LR no"></div>
+      <div class="form-group"><label>Order No</label><input type="text" id="bOrder" placeholder="Order no"></div>
+    </div>
+    <div class="form-group"><label>Bank Details</label><textarea id="bBank" placeholder="Bank Name, A/C No, IFSC, Branch..."></textarea></div>
+    <div class="form-group"><label>Remarks</label><textarea id="bRemarks" placeholder="Additional remarks..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('biltyModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBilty()">💾 Save Bilty</button>
+    </div>
+  </div>
+</div>
+
+<!-- REMINDER MODAL -->
+<div class="modal-overlay" id="reminderModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🔔 Add Reminder</div><button class="btn-icon" onclick="closeModal('reminderModal')">✕</button></div>
+    <input type="hidden" id="reminderEditId">
+    <div class="form-group"><label>Title *</label><input type="text" id="rTitle" placeholder="e.g. Insurance renewal RJ19GF7932"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Vehicle</label><select id="rVehicle"><option value="">All / General</option></select></div>
+      <div class="form-group"><label>Due Date *</label><input type="date" id="rDate"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Priority</label><select id="rPriority"><option value="high">🔴 High</option><option value="medium">🟡 Medium</option><option value="low">🟢 Low</option></select></div>
+      <div class="form-group"><label>Category</label><select id="rCategory"><option>Insurance</option><option>Permit</option><option>Pollution</option><option>Service Due</option><option>Tyre Change</option><option>Greasing</option><option>Other</option></select></div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="rDesc" placeholder="Details..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('reminderModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReminder()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">⚙️ Settings</div><button class="btn-icon" onclick="closeModal('settingsModal')">✕</button></div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">🔐 Change Password</div>
+      <div class="form-group"><label>Current Password</label><input type="password" id="sCurrPass" placeholder="Current password"></div>
+      <div class="form-group"><label>New Password</label><input type="password" id="sNewPass" placeholder="New password"></div>
+      <button class="btn btn-primary btn-full" onclick="changePassword()">Update Password</button>
+    </div>
+    <div class="card mt-12">
+      <div class="card-title" style="margin-bottom:12px;">💾 Data Backup</div>
+      <button class="btn btn-success btn-full" style="margin-bottom:8px;" onclick="exportData()">📥 Export Backup (JSON)</button>
+      <button class="btn btn-secondary btn-full" style="margin-bottom:8px;" onclick="document.getElementById('importFile').click()">📤 Import Backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+      <button class="btn btn-secondary btn-full" style="margin-bottom:8px;" onclick="backupToGDrive()">☁️ Backup to Google Drive</button>
+      <button class="btn btn-danger btn-full" onclick="clearAllData()">🗑️ Clear All Data</button>
+    </div>
+    <div class="card mt-12">
+      <div class="card-title" style="margin-bottom:12px;">📱 PWA</div>
+      <button class="btn btn-primary btn-full" onclick="installPWA()">📲 Install as App</button>
+    </div>
+    <div class="card mt-12">
+      <div class="card-title" style="margin-bottom:12px;">ℹ️ App Info</div>
+      <div class="info-row"><span class="info-label">App Name</span><span class="info-value">SRL Track Pro v2</span></div>
+      <div class="info-row"><span class="info-label">Company</span><span class="info-value">Shree Ram Logistics</span></div>
+      <div class="info-row"><span class="info-label">Storage</span><span class="info-value" id="storageInfo">Calculating...</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- BILTY VIEW MODAL -->
+<div class="modal-overlay" id="biltyViewModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">📄 Bilty</div><button class="btn-icon" onclick="closeModal('biltyViewModal')">✕</button></div>
+    <div id="biltyViewContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('biltyViewModal')">Close</button>
+      <button class="btn btn-primary" onclick="printBilty()">🖨️ Print / PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ============================================================
+// LOGGING
+// ============================================================
+const log = {
+  info: (...a) => console.log('🟢 SRL:', ...a),
+  warn: (...a) => console.warn('🟡 SRL:', ...a),
+  error: (...a) => console.error('🔴 SRL:', ...a),
+  save: (table, id) => console.log(`💾 SAVED → ${table} [${id}]`),
+  load: (table, count) => console.log(`📦 LOADED ← ${table} [${count} records]`),
+  del: (table, id) => console.log(`🗑️ DELETED → ${table} [${id}]`),
+};
+
+// ============================================================
+// DATABASE - IndexedDB with localStorage fallback
+// ============================================================
+const TABLES = ['vehicles','tyres','greasing','services','diesel','bilty','reminders'];
+let idb = null;
+
+async function openIDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { resolve(null); return; }
+    const req = indexedDB.open('SRL_TrackPro', 2);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      TABLES.forEach(t => { if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, {keyPath:'id'}); });
+      log.info('IndexedDB schema created/upgraded');
+    };
+    req.onsuccess = (e) => { resolve(e.target.result); log.info('IndexedDB opened successfully'); };
+    req.onerror = () => { log.warn('IndexedDB failed, using localStorage fallback'); resolve(null); };
+  });
+}
+
+const DB = {
+  get: (table) => {
+    try {
+      const d = JSON.parse(localStorage.getItem('srl_'+table)) || [];
+      log.load(table, d.length);
+      return d;
+    } catch(e) { log.error('DB.get failed', table, e); return []; }
+  },
+  set: (table, arr) => {
+    try {
+      if (!Array.isArray(arr)) { log.error('DB.set: not array', table); return; }
+      localStorage.setItem('srl_'+table, JSON.stringify(arr));
+      log.save(table, arr.length + ' records');
+    } catch(e) {
+      log.error('DB.set failed (storage full?)', table, e);
+      toast('Storage is almost full! Export a backup.', 'warning');
+    }
+  },
+  // IDB async save (runs in background, localStorage is source of truth)
+  idbSync: async (table, arr) => {
+    if (!idb) return;
+    const tx = idb.transaction(table, 'readwrite');
+    const store = tx.objectStore(table);
+    store.clear();
+    arr.forEach(r => store.put(r));
+  },
+  migrateToIDB: async () => {
+    if (!idb) return;
+    for (const t of TABLES) {
+      const data = DB.get(t);
+      await DB.idbSync(t, data);
+    }
+    log.info('Migration to IndexedDB complete');
+  }
+};
+
+// ============================================================
+// HELPERS
+// ============================================================
+const uid = () => Date.now().toString(36) + Math.random().toString(36).substr(2,5);
+const now = () => new Date().toISOString();
+const today = () => new Date().toISOString().split('T')[0];
+const fmt = (d) => d ? new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const fmtMoney = (n) => '₹' + (parseFloat(n)||0).toLocaleString('en-IN');
+const diffDays = (d) => d ? Math.floor((new Date(d)-new Date())/(864e5)) : 999;
+
+// Debounce
+const debounceTimers = {};
+function debouncedRender(fn) {
+  clearTimeout(debounceTimers[fn]);
+  debounceTimers[fn] = setTimeout(() => { window[fn](); }, 280);
+}
+let globalSearchTimer;
+function globalSearchDebounced() {
+  clearTimeout(globalSearchTimer);
+  globalSearchTimer = setTimeout(doGlobalSearch, 250);
+}
+
+// Pagination
+const PAGE_SIZE = 20;
+const pageState = {};
+function paginate(arr, key) {
+  if (!pageState[key]) pageState[key] = 1;
+  return arr.slice(0, pageState[key] * PAGE_SIZE);
+}
+function loadMoreItems(key, renderFn) {
+  pageState[key] = (pageState[key]||1) + 1;
+  renderFn();
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+let inactivityTimer;
+function doLogin() {
+  const pass = document.getElementById('loginPass').value;
+  const stored = localStorage.getItem('srl_password') || '8351';
+  if (pass === stored) {
+    showScreen('appScreen');
+    initApp();
+    resetInactivity();
+    log.info('User logged in');
+    toast('Welcome back! 🚛', 'success');
+  } else {
+    log.warn('Login failed - wrong password');
+    toast('Wrong password! Try again.', 'error');
+    document.getElementById('loginPass').value = '';
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && document.getElementById('loginScreen').classList.contains('active')) doLogin();
+});
+function doLogout() {
+  if (confirm('Logout?')) { clearTimeout(inactivityTimer); showScreen('loginScreen'); document.getElementById('loginPass').value = ''; log.info('User logged out'); }
+}
+function resetInactivity() {
+  clearTimeout(inactivityTimer);
+  inactivityTimer = setTimeout(() => { log.warn('Auto-logout due to inactivity'); doLogout(); }, 20*60*1000);
+}
+['touchstart','click','keydown'].forEach(ev => document.addEventListener(ev, resetInactivity, {passive:true}));
+function changePassword() {
+  const curr = document.getElementById('sCurrPass').value;
+  const newp = document.getElementById('sNewPass').value;
+  if (curr !== (localStorage.getItem('srl_password')||'8351')) { toast('Current password wrong!','error'); return; }
+  if (newp.length < 4) { toast('Password too short (min 4)!','error'); return; }
+  localStorage.setItem('srl_password', newp);
+  toast('Password updated!','success');
+  closeModal('settingsModal');
+  log.info('Password changed');
+}
+
+// ============================================================
+// SCREENS / NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+const navMap = { dashboardPage:'nav-dashboard', vehiclesPage:'nav-vehicles', vehicleProfilePage:'nav-vehicles', biltyPage:'nav-bilty', remindersPage:'nav-reminders', reportsPage:'nav-reports' };
+function openPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = navMap[id];
+  if (nav) document.getElementById(nav).classList.add('active');
+  const renderers = {
+    vehiclesPage: renderVehicles, tyresPage: renderTyres, greasingPage: renderGreasing,
+    servicePage: renderService, dieselPage: renderDiesel, biltyPage: renderBilty,
+    remindersPage: () => renderReminders('all'), reportsPage: renderReports,
+  };
+  if (renderers[id]) renderers[id]();
+  document.getElementById('mainContent').scrollTop = 0;
+  closeSearchDropdown();
+}
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  populateVehicleDropdowns();
+  updateStorageInfo();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target===o) closeModal(o.id); });
+});
+
+// ============================================================
+// INIT
+// ============================================================
+async function initApp() {
+  log.info('Initialising SRL Track Pro v2');
+  idb = await openIDB();
+  if (idb) await DB.migrateToIDB();
+  smartReminderEngine();
+  updateStats();
+  renderDashboard();
+  setupPWA();
+  log.info('App ready');
+}
+function updateStats() {
+  const v = DB.get('vehicles').length;
+  const b = DB.get('bilty').length;
+  const d = DB.get('diesel').length;
+  const rem = DB.get('reminders');
+  const over = rem.filter(r => r.status!=='done' && diffDays(r.due_date) < 0).length;
+  document.getElementById('statVehicles').textContent = v;
+  document.getElementById('statBilty').textContent = b;
+  document.getElementById('statDiesel').textContent = d;
+  document.getElementById('statReminders').textContent = over;
+  log.info(`Stats: ${v} vehicles, ${b} bilties, ${d} fuel logs, ${over} overdue`);
+}
+function updateStorageInfo() {
+  try {
+    let total = 0;
+    for (const k in localStorage) { if (k.startsWith('srl_')) total += localStorage[k].length * 2; }
+    document.getElementById('storageInfo').textContent = (total/1024).toFixed(1) + ' KB used';
+  } catch(e) {}
+}
+
+// ============================================================
+// SMART REMINDER ENGINE
+// ============================================================
+function smartReminderEngine() {
+  log.info('Running smart reminder engine...');
+  const vehicles = DB.get('vehicles');
+  const services = DB.get('services');
+  const greasing = DB.get('greasing');
+  const tyres = DB.get('tyres');
+  let reminders = DB.get('reminders');
+  let added = 0;
+
+  const alreadyExists = (title) => reminders.some(r => r.title===title && r.status!=='done');
+
+  vehicles.forEach(v => {
+    const docs = [
+      {field: v.insurance_expiry, label: 'Insurance Expiry', cat: 'Insurance', prio: 'high'},
+      {field: v.permit_expiry, label: 'Permit Expiry', cat: 'Permit', prio: 'high'},
+      {field: v.pollution_expiry, label: 'Pollution (PUC) Expiry', cat: 'Pollution', prio: 'medium'},
+    ];
+    docs.forEach(doc => {
+      if (!doc.field) return;
+      const title = `${doc.label} - ${v.vehicle_number}`;
+      const days = diffDays(doc.field);
+      if (days < 30 && !alreadyExists(title)) {
+        reminders.push({ id:uid(), title, vehicle:v.vehicle_number, due_date:doc.field, priority:doc.prio, category:doc.cat, description:'Auto-generated reminder', status:'pending', created_at:now(), updated_at:now() });
+        added++;
+        log.warn(`Smart reminder added: ${title} (${days} days)`);
+      }
+    });
+  });
+
+  // Service due reminders
+  services.forEach(s => {
+    if (!s.next_service) return;
+    const title = `${s.service_type} Due - ${s.vehicle_id}`;
+    const days = diffDays(s.next_service);
+    if (days < 14 && !alreadyExists(title)) {
+      reminders.push({ id:uid(), title, vehicle:s.vehicle_id, due_date:s.next_service, priority:'medium', category:'Service Due', description:'Auto: based on service record', status:'pending', created_at:now(), updated_at:now() });
+      added++;
+    }
+  });
+
+  // Greasing due reminders
+  greasing.forEach(g => {
+    if (!g.next_due) return;
+    const title = `Greasing Due - ${g.vehicle_id}`;
+    const days = diffDays(g.next_due);
+    if (days < 7 && !alreadyExists(title)) {
+      reminders.push({ id:uid(), title, vehicle:g.vehicle_id, due_date:g.next_due, priority:'medium', category:'Greasing', description:'Auto: based on greasing record', status:'pending', created_at:now(), updated_at:now() });
+      added++;
+    }
+  });
+
+  if (added > 0) {
+    DB.set('reminders', reminders);
+    log.info(`Smart engine added ${added} reminders`);
+  }
+}
+
+// Tyre life estimation
+function getTyreLifeInfo(tyre) {
+  const instKm = parseInt(tyre.km_reading) || 0;
+  const expected = parseInt(tyre.expected_life) || 80000;
+  // Try to get latest km from diesel logs for this vehicle
+  const diesel = DB.get('diesel').filter(d => d.vehicle_id===tyre.vehicle_id);
+  const latestKm = diesel.length ? Math.max(...diesel.map(d => parseInt(d.km_reading)||0)) : instKm;
+  const usedKm = latestKm - instKm;
+  const remaining = expected - usedKm;
+  const pct = Math.min(100, Math.max(0, (usedKm / expected) * 100));
+  const color = pct > 85 ? '#EF4444' : pct > 65 ? '#F59E0B' : '#22C55E';
+  return { usedKm, remaining, pct, color, expected };
+}
+
+// ============================================================
+// GLOBAL SEARCH
+// ============================================================
+function showSearchResults() { if (document.getElementById('globalSearch').value.trim()) doGlobalSearch(); }
+function closeSearchDropdown() {
+  document.getElementById('searchDropdown').classList.remove('active');
+}
+function doGlobalSearch() {
+  const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+  const dd = document.getElementById('searchDropdown');
+  if (!q || q.length < 2) { dd.classList.remove('active'); return; }
+  let results = [];
+
+  DB.get('vehicles').forEach(v => {
+    if (v.vehicle_number.toLowerCase().includes(q) || (v.chassis_number||'').toLowerCase().includes(q)) {
+      results.push({ icon:'🚛', title:v.vehicle_number, sub:`Config ${v.configuration} · ${v.tonnage_capacity||'—'}T`, action: () => { openVehicleProfile(v.id); closeSearchDropdown(); document.getElementById('globalSearch').value=''; } });
+    }
+  });
+  DB.get('bilty').forEach(b => {
+    if (b.bilty_no.toLowerCase().includes(q) || (b.truck_number||'').toLowerCase().includes(q) || (b.client_name||'').toLowerCase().includes(q)) {
+      results.push({ icon:'📄', title:b.bilty_no, sub:`${b.truck_number} · ${b.client_name||'—'} · ${fmt(b.date)}`, action: () => { viewBilty(b.id); closeSearchDropdown(); document.getElementById('globalSearch').value=''; } });
+    }
+  });
+  DB.get('tyres').forEach(r => {
+    if (r.vehicle_id.toLowerCase().includes(q) || (r.tyre_brand||'').toLowerCase().includes(q)) {
+      results.push({ icon:'🔧', title:`${r.vehicle_id} · ${r.axle_position}`, sub:`${r.tyre_brand} · ${fmt(r.change_date)}`, action: () => { openPage('tyresPage'); closeSearchDropdown(); document.getElementById('globalSearch').value=''; } });
+    }
+  });
+  DB.get('services').forEach(r => {
+    if (r.vehicle_id.toLowerCase().includes(q) || (r.service_type||'').toLowerCase().includes(q)) {
+      results.push({ icon:'🔨', title:`${r.vehicle_id} · ${r.service_type}`, sub:`${fmt(r.service_date)} · ${fmtMoney(r.cost)}`, action: () => { openPage('servicePage'); closeSearchDropdown(); document.getElementById('globalSearch').value=''; } });
+    }
+  });
+
+  if (results.length === 0) {
+    dd.innerHTML = '<div class="search-result-item"><div class="search-result-text"><div class="search-result-sub" style="padding:8px 0;">No results for "'+q+'"</div></div></div>';
+  } else {
+    dd.innerHTML = results.slice(0,8).map((r,i) => `
+      <div class="search-result-item" onclick="searchResults[${i}].action()">
+        <div class="search-result-icon">${r.icon}</div>
+        <div class="search-result-text">
+          <div class="search-result-title">${r.title}</div>
+          <div class="search-result-sub">${r.sub}</div>
+        </div>
+      </div>`).join('');
+    window.searchResults = results;
+  }
+  dd.classList.add('active');
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.global-search-wrap')) closeSearchDropdown();
+});
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const reminders = DB.get('reminders');
+  const overdue = reminders.filter(r => r.status!=='done' && diffDays(r.due_date) < 0);
+  const el = document.getElementById('dashReminders');
+  if (!overdue.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">No overdue alerts — everything looks good!</div></div>';
+  } else {
+    el.innerHTML = overdue.slice(0,5).map(r => `
+      <div class="list-item reminder-overdue" onclick="openPage('remindersPage')">
+        <div class="item-icon orange">🔔</div>
+        <div class="item-info"><div class="item-title">${r.title}</div><div class="item-sub">${r.vehicle||'General'} · Due: ${fmt(r.due_date)} · ${Math.abs(diffDays(r.due_date))}d overdue</div></div>
+        <span class="badge badge-red">OVERDUE</span>
+      </div>`).join('');
+  }
+  const bilty = DB.get('bilty');
+  const bl = document.getElementById('dashBilty');
+  if (!bilty.length) {
+    bl.innerHTML = '<div class="empty-state"><div class="empty-icon">📄</div><div class="empty-text">No bilties yet — create your first one!</div></div>';
+  } else {
+    bl.innerHTML = bilty.slice(-4).reverse().map(b => `
+      <div class="list-item" onclick="viewBilty('${b.id}')">
+        <div class="item-icon blue">📄</div>
+        <div class="item-info"><div class="item-title">${b.bilty_no} · ${b.truck_number}</div><div class="item-sub">${b.origin||'—'} → ${b.destination||'—'} · ${fmt(b.date)}</div></div>
+        <span class="badge badge-orange">${fmtMoney(b.total)}</span>
+      </div>`).join('');
+  }
+}
+
+// ============================================================
+// VEHICLE DROPDOWNS
+// ============================================================
+function populateVehicleDropdowns() {
+  const vehicles = DB.get('vehicles');
+  const opts = vehicles.map(v => `<option value="${v.vehicle_number}">${v.vehicle_number}</option>`).join('');
+  ['tVehicle','gVehicle','sVehicle','dVehicle','bTruck','rVehicle'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const first = el.options[0].outerHTML;
+    el.innerHTML = first + opts;
+  });
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg, type='info') {
+  const icons = {success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `${icons[type]||'ℹ️'} ${msg}`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity 0.3s'; setTimeout(()=>el.remove(),300); }, 2800);
+}
+
+// ============================================================
+// VEHICLES
+// ============================================================
+function saveVehicle() {
+  const num = document.getElementById('vNumber').value.trim().toUpperCase();
+  if (!num) { toast('Vehicle number required!','error'); return; }
+  const vehicles = DB.get('vehicles');
+  const editId = document.getElementById('vehicleEditId').value;
+  const obj = {
+    id: editId || uid(), vehicle_number: num,
+    configuration: document.getElementById('vConfig').value,
+    tonnage_capacity: document.getElementById('vTonnage').value,
+    registration_date: document.getElementById('vRegDate').value,
+    chassis_number: document.getElementById('vChassis').value.trim(),
+    engine_number: document.getElementById('vEngine').value.trim(),
+    insurance_expiry: document.getElementById('vInsurance').value,
+    permit_expiry: document.getElementById('vPermit').value,
+    pollution_expiry: document.getElementById('vPollution').value,
+    owner: document.getElementById('vOwner').value,
+    notes: document.getElementById('vNotes').value,
+    created_at: editId ? (vehicles.find(v=>v.id===editId)||{}).created_at : now(),
+    updated_at: now(),
+  };
+  if (editId) { const i=vehicles.findIndex(v=>v.id===editId); vehicles[i]=obj; }
+  else {
+    if (vehicles.find(v=>v.vehicle_number===num)) { toast('Vehicle already exists!','error'); return; }
+    vehicles.push(obj);
+    autoCreateReminders(obj);
+  }
+  DB.set('vehicles', vehicles);
+  DB.idbSync('vehicles', vehicles);
+  closeModal('vehicleModal');
+  resetVehicleForm();
+  renderVehicles();
+  updateStats();
+  smartReminderEngine();
+  toast('Vehicle saved! 🚛','success');
+  log.save('vehicles', obj.id);
+}
+function autoCreateReminders(v) {
+  const rem = DB.get('reminders');
+  const add = (title, date, prio, cat) => {
+    if (date && !rem.some(r=>r.title===title&&r.status!=='done')) {
+      rem.push({id:uid(),title,vehicle:v.vehicle_number,due_date:date,priority:prio,category:cat,description:'',status:'pending',created_at:now(),updated_at:now()});
+    }
+  };
+  add(`Insurance Expiry - ${v.vehicle_number}`, v.insurance_expiry, 'high', 'Insurance');
+  add(`Permit Expiry - ${v.vehicle_number}`, v.permit_expiry, 'high', 'Permit');
+  add(`Pollution Expiry - ${v.vehicle_number}`, v.pollution_expiry, 'medium', 'Pollution');
+  DB.set('reminders', rem);
+  log.info('Auto-reminders created for', v.vehicle_number);
+}
+function resetVehicleForm() {
+  ['vNumber','vTonnage','vRegDate','vChassis','vEngine','vInsurance','vPermit','vPollution','vNotes'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('vehicleEditId').value='';
+  document.getElementById('vehicleModalTitle').textContent='🚛 Add Vehicle';
+  document.getElementById('vOwner').value='SHREE RAM LOGISTICS';
+}
+function renderVehicles() {
+  const q = (document.getElementById('vehicleSearch')?.value||'').toLowerCase();
+  const all = DB.get('vehicles');
+  const vehicles = all.filter(v => !q || v.vehicle_number.toLowerCase().includes(q) || (v.chassis_number||'').toLowerCase().includes(q));
+  const el = document.getElementById('vehiclesList');
+  log.load('vehicles (filtered)', vehicles.length);
+  if (!vehicles.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">🚛</div><div class="empty-text">No vehicles yet — add your first truck!</div></div>'; return; }
+  const shown = paginate(vehicles, 'vehicles');
+  const insurStatus = (v) => {
+    const d = diffDays(v.insurance_expiry);
+    if (d < 0) return ['badge-red','Expired'];
+    if (d < 30) return ['badge-yellow','~'+d+'d'];
+    return ['badge-green','Active'];
+  };
+  el.innerHTML = shown.map(v => {
+    const [bc, bt] = insurStatus(v);
+    return `<div class="list-item">
+      <div class="item-icon orange" onclick="openVehicleProfile('${v.id}')">🚛</div>
+      <div class="item-info" onclick="openVehicleProfile('${v.id}')">
+        <div class="item-title">${v.vehicle_number}</div>
+        <div class="item-sub">${v.configuration} · ${v.tonnage_capacity||'—'}T · ${v.owner||'SRL'}</div>
+      </div>
+      <div class="item-actions">
+        <span class="badge ${bc}">${bt}</span>
+        <button class="btn-icon" onclick="editVehicle('${v.id}')">✏️</button>
+        <button class="btn-icon" onclick="deleteItem('vehicles','${v.id}',renderVehicles)">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+  if (shown.length < vehicles.length) el.innerHTML += `<button class="load-more-btn" onclick="loadMoreItems('vehicles',renderVehicles)">Load more (${vehicles.length - shown.length} remaining)</button>`;
+}
+
+// ============================================================
+// VEHICLE PROFILE PAGE
+// ============================================================
+function openVehicleProfile(id) {
+  const v = DB.get('vehicles').find(x=>x.id===id);
+  if (!v) return;
+  document.getElementById('vpTitle').textContent = v.vehicle_number;
+  document.getElementById('vpEditBtn').onclick = () => editVehicle(id);
+
+  const tyres = DB.get('tyres').filter(t=>t.vehicle_id===v.vehicle_number);
+  const services = DB.get('services').filter(s=>s.vehicle_id===v.vehicle_number);
+  const diesel = DB.get('diesel').filter(d=>d.vehicle_id===v.vehicle_number);
+  const bilty = DB.get('bilty').filter(b=>b.truck_number===v.vehicle_number);
+
+  const docStatus = (date) => {
+    if (!date) return {icon:'—',cls:'',text:'N/A'};
+    const d = diffDays(date);
+    if (d < 0) return {icon:'🔴',cls:'color:var(--danger)',text:`Expired ${Math.abs(d)}d ago`};
+    if (d < 30) return {icon:'🟡',cls:'color:var(--warning)',text:`${d}d left`};
+    return {icon:'🟢',cls:'color:var(--success)',text:`${d}d left`};
+  };
+  const ins = docStatus(v.insurance_expiry);
+  const per = docStatus(v.permit_expiry);
+  const pol = docStatus(v.pollution_expiry);
+
+  const totalFuel = diesel.reduce((a,b)=>a+(parseFloat(b.liters)||0),0);
+  const totalFuelCost = diesel.reduce((a,b)=>a+(parseFloat(b.total_cost)||0),0);
+  const totalSvcCost = services.reduce((a,b)=>a+(parseFloat(b.cost)||0),0);
+  const totalFreight = bilty.reduce((a,b)=>a+(parseFloat(b.total)||0),0);
+
+  // Fuel efficiency
+  const sortedDiesel = [...diesel].sort((a,b)=>parseInt(a.km_reading)-parseInt(b.km_reading));
+  let efficiency = '—';
+  if (sortedDiesel.length >= 2) {
+    const kmDiff = (parseInt(sortedDiesel[sortedDiesel.length-1].km_reading)||0) - (parseInt(sortedDiesel[0].km_reading)||0);
+    if (kmDiff > 0 && totalFuel > 0) efficiency = (kmDiff / totalFuel).toFixed(2) + ' km/L';
+  }
+
+  document.getElementById('vehicleProfileContent').innerHTML = `
+    <div class="vp-header">
+      <div class="vp-number">${v.vehicle_number}</div>
+      <div class="vp-config">${v.configuration} Configuration · ${v.tonnage_capacity||'—'} Ton Capacity</div>
+      <div class="vp-config" style="margin-top:4px;">${v.owner||'Shree Ram Logistics'}</div>
+    </div>
+
+    <div class="doc-grid">
+      <div class="doc-card"><div class="doc-status">${ins.icon}</div><div class="doc-label">Insurance</div><div class="doc-date" style="${ins.cls}">${fmt(v.insurance_expiry)}</div><div style="font-size:9px;color:var(--text-muted)">${ins.text}</div></div>
+      <div class="doc-card"><div class="doc-status">${per.icon}</div><div class="doc-label">Permit</div><div class="doc-date" style="${per.cls}">${fmt(v.permit_expiry)}</div><div style="font-size:9px;color:var(--text-muted)">${per.text}</div></div>
+      <div class="doc-card"><div class="doc-status">${pol.icon}</div><div class="doc-label">PUC</div><div class="doc-date" style="${pol.cls}">${fmt(v.pollution_expiry)}</div><div style="font-size:9px;color:var(--text-muted)">${pol.text}</div></div>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:12px;">
+      <div class="stat-card blue" style="padding:10px;"><div class="stat-number" style="font-size:20px;">${totalFuel.toFixed(0)}L</div><div class="stat-label">Total Fuel Used</div></div>
+      <div class="stat-card orange" style="padding:10px;"><div class="stat-number" style="font-size:20px;">${efficiency}</div><div class="stat-label">Fuel Efficiency</div></div>
+      <div class="stat-card red" style="padding:10px;"><div class="stat-number" style="font-size:20px;">${fmtMoney(totalFuelCost+totalSvcCost)}</div><div class="stat-label">Total Op. Cost</div></div>
+      <div class="stat-card green" style="padding:10px;"><div class="stat-number" style="font-size:20px;">${fmtMoney(totalFreight)}</div><div class="stat-label">Total Freight</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px;">ℹ️ Vehicle Details</div>
+      <div class="info-row"><span class="info-label">Chassis No</span><span class="info-value">${v.chassis_number||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Engine No</span><span class="info-value">${v.engine_number||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Reg. Date</span><span class="info-value">${fmt(v.registration_date)}</span></div>
+      ${v.notes?`<div style="margin-top:8px;font-size:12px;color:var(--text-secondary);">${v.notes}</div>`:''}
+    </div>
+
+    ${tyres.length ? `<div class="card">
+      <div class="card-header"><div class="card-title">🔧 Tyre Records (${tyres.length})</div></div>
+      ${tyres.slice(-3).reverse().map(t => {
+        const li = getTyreLifeInfo(t);
+        return `<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div class="flex-between"><span style="font-size:13px;font-weight:600;">${t.axle_position}</span><span class="badge ${li.pct>85?'badge-red':li.pct>65?'badge-yellow':'badge-green'}">${li.pct.toFixed(0)}% worn</span></div>
+          <div style="font-size:11px;color:var(--text-secondary);margin:3px 0;">${t.tyre_brand} ${t.tyre_type||''} · ${fmt(t.change_date)}</div>
+          <div class="tyre-life-bar"><div class="tyre-life-fill" style="width:${li.pct}%;background:${li.color};"></div></div>
+          <div style="font-size:10px;color:var(--text-muted);">~${li.remaining.toLocaleString()} KM remaining (of ${li.expected.toLocaleString()} KM expected)</div>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+
+    ${services.length ? `<div class="card">
+      <div class="card-header"><div class="card-title">🔨 Recent Service (${services.length})</div></div>
+      ${services.slice(-3).reverse().map(s => `
+        <div class="info-row"><span class="info-label">${s.service_type}</span><span class="info-value">${fmt(s.service_date)} · ${fmtMoney(s.cost)}</span></div>
+      `).join('')}
+    </div>` : ''}
+
+    ${diesel.length ? `<div class="card">
+      <div class="card-header"><div class="card-title">⛽ Recent Fuel Logs (${diesel.length})</div></div>
+      ${diesel.slice(-3).reverse().map(d => `
+        <div class="info-row"><span class="info-label">${fmt(d.date)} · ${d.driver||'—'}</span><span class="info-value">${d.liters}L · ${fmtMoney(d.total_cost)}</span></div>
+      `).join('')}
+    </div>` : ''}
+
+    ${bilty.length ? `<div class="card">
+      <div class="card-header"><div class="card-title">📄 Bilty History (${bilty.length})</div></div>
+      ${bilty.slice(-3).reverse().map(b => `
+        <div class="info-row"><span class="info-label">${b.bilty_no} · ${fmt(b.date)}</span><span class="info-value">${fmtMoney(b.total)}</span></div>
+      `).join('')}
+    </div>` : ''}
+  `;
+  openPage('vehicleProfilePage');
+  log.info('Opened profile for', v.vehicle_number);
+}
+function editVehicle(id) {
+  const v = DB.get('vehicles').find(x=>x.id===id);
+  if (!v) return;
+  document.getElementById('vehicleEditId').value = id;
+  document.getElementById('vehicleModalTitle').textContent = '✏️ Edit Vehicle';
+  document.getElementById('vNumber').value = v.vehicle_number;
+  document.getElementById('vConfig').value = v.configuration;
+  document.getElementById('vTonnage').value = v.tonnage_capacity;
+  document.getElementById('vRegDate').value = v.registration_date;
+  document.getElementById('vChassis').value = v.chassis_number;
+  document.getElementById('vEngine').value = v.engine_number;
+  document.getElementById('vInsurance').value = v.insurance_expiry;
+  document.getElementById('vPermit').value = v.permit_expiry;
+  document.getElementById('vPollution').value = v.pollution_expiry;
+  document.getElementById('vOwner').value = v.owner;
+  document.getElementById('vNotes').value = v.notes;
+  openModal('vehicleModal');
+}
+
+// ============================================================
+// TYRES
+// ============================================================
+function saveTyre() {
+  const vehicle = document.getElementById('tVehicle').value;
+  const axle = document.getElementById('tAxle').value.trim();
+  if (!vehicle || !axle) { toast('Vehicle and axle position required!','error'); return; }
+  const records = DB.get('tyres');
+  const editId = document.getElementById('tyreEditId').value;
+  const obj = {
+    id: editId||uid(), vehicle_id: vehicle, axle_position: axle,
+    tyre_brand: document.getElementById('tBrand').value,
+    tyre_type: document.getElementById('tType').value,
+    change_date: document.getElementById('tDate').value,
+    km_reading: document.getElementById('tKm').value,
+    expected_life: document.getElementById('tExpectedLife').value || '80000',
+    cost: document.getElementById('tCost').value,
+    condition: document.getElementById('tCondition').value,
+    previous_tyre: document.getElementById('tPrev').value,
+    created_at: editId?(records.find(r=>r.id===editId)||{}).created_at:now(),
+    updated_at: now(),
+  };
+  if (editId) { const i=records.findIndex(r=>r.id===editId); records[i]=obj; }
+  else records.push(obj);
+  DB.set('tyres', records);
+  DB.idbSync('tyres', records);
+  closeModal('tyreModal');
+  ['tyreEditId','tAxle','tType','tKm','tExpectedLife','tCost','tPrev'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('tyreModalTitle').textContent='🔧 Add Tyre Record';
+  document.getElementById('tDate').value=today();
+  renderTyres();
+  toast('Tyre record saved! 🔧','success');
+  log.save('tyres', obj.id);
+}
+function renderTyres() {
+  const q = (document.getElementById('tyreSearch')?.value||'').toLowerCase();
+  const all = DB.get('tyres');
+  const records = all.filter(r => !q || r.vehicle_id.toLowerCase().includes(q) || (r.tyre_brand||'').toLowerCase().includes(q));
+  const el = document.getElementById('tyresList');
+  log.load('tyres', records.length);
+  if (!records.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">🔧</div><div class="empty-text">No tyre records yet</div></div>'; return; }
+  const shown = paginate([...records].reverse(), 'tyres');
+  const cc = {good:'badge-green',worn:'badge-yellow',damaged:'badge-red'};
+  el.innerHTML = shown.map(r => {
+    const li = getTyreLifeInfo(r);
+    const warnBadge = li.pct > 85 ? '<span class="badge badge-red">⚠️ REPLACE</span>' : li.pct > 65 ? '<span class="badge badge-yellow">⚠️ WORN</span>' : '';
+    return `<div class="list-item">
+      <div class="item-icon orange">🔧</div>
+      <div class="item-info">
+        <div class="item-title">${r.vehicle_id} · ${r.axle_position} ${warnBadge}</div>
+        <div class="item-sub">${r.tyre_brand} ${r.tyre_type||''} · ${fmt(r.change_date)}</div>
+        <div class="tyre-life-bar" style="margin-top:4px;"><div class="tyre-life-fill" style="width:${li.pct}%;background:${li.color};"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);">${li.pct.toFixed(0)}% worn · ~${li.remaining > 0 ? li.remaining.toLocaleString()+'km left' : 'Replace!'}</div>
+      </div>
+      <div class="item-actions">
+        <span class="badge ${cc[r.condition]||'badge-blue'}">${r.condition}</span>
+        <button class="btn-icon" onclick="editTyre('${r.id}')">✏️</button>
+        <button class="btn-icon" onclick="deleteItem('tyres','${r.id}',renderTyres)">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+  if (shown.length < records.length) el.innerHTML += `<button class="load-more-btn" onclick="loadMoreItems('tyres',renderTyres)">Load more (${records.length-shown.length} remaining)</button>`;
+}
+function editTyre(id) {
+  const r = DB.get('tyres').find(x=>x.id===id);
+  if (!r) return;
+  document.getElementById('tyreEditId').value=id;
+  document.getElementById('tyreModalTitle').textContent='✏️ Edit Tyre Record';
+  document.getElementById('tVehicle').value=r.vehicle_id;
+  document.getElementById('tAxle').value=r.axle_position;
+  document.getElementById('tBrand').value=r.tyre_brand;
+  document.getElementById('tType').value=r.tyre_type;
+  document.getElementById('tDate').value=r.change_date;
+  document.getElementById('tKm').value=r.km_reading;
+  document.getElementById('tExpectedLife').value=r.expected_life||'80000';
+  document.getElementById('tCost').value=r.cost;
+  document.getElementById('tCondition').value=r.condition;
+  document.getElementById('tPrev').value=r.previous_tyre;
+  openModal('tyreModal');
+}
+
+// ============================================================
+// GREASING
+// ============================================================
+function saveGreasing() {
+  const vehicle = document.getElementById('gVehicle').value;
+  if (!vehicle) { toast('Select vehicle!','error'); return; }
+  const records = DB.get('greasing');
+  const editId = document.getElementById('greasingEditId').value;
+  const obj = {
+    id:editId||uid(), vehicle_id:vehicle,
+    date:document.getElementById('gDate').value,
+    location:document.getElementById('gLocation').value,
+    km_reading:document.getElementById('gKm').value,
+    mechanic:document.getElementById('gMechanic').value,
+    cost:document.getElementById('gCost').value,
+    next_due:document.getElementById('gNextDue').value,
+    created_at:editId?(records.find(r=>r.id===editId)||{}).created_at:now(), updated_at:now(),
+  };
+  if (editId) { const i=records.findIndex(r=>r.id===editId); records[i]=obj; }
+  else records.push(obj);
+  DB.set('greasing', records);
+  DB.idbSync('greasing', records);
+  if (obj.next_due) {
+    const rem = DB.get('reminders');
+    const title = `Greasing Due - ${vehicle}`;
+    if (!rem.some(r=>r.title===title&&r.status!=='done')) {
+      rem.push({id:uid(),title,vehicle,due_date:obj.next_due,priority:'medium',category:'Greasing',description:'',status:'pending',created_at:now(),updated_at:now()});
+      DB.set('reminders', rem);
+    }
+  }
+  closeModal('greasingModal');
+  ['greasingEditId','gLocation','gKm','gMechanic','gCost','gNextDue'].forEach(id=>document.getElementById(id).value='');
+  renderGreasing();
+  toast('Greasing record saved! 🛢️','success');
+  log.save('greasing', obj.id);
+}
+function renderGreasing() {
+  const q = (document.getElementById('greasingSearch')?.value||'').toLowerCase();
+  const records = DB.get('greasing').filter(r => !q || r.vehicle_id.toLowerCase().includes(q));
+  const el = document.getElementById('greasingList');
+  if (!records.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">🛢️</div><div class="empty-text">No greasing records</div></div>'; return; }
+  const shown = paginate([...records].reverse(), 'greasing');
+  el.innerHTML = shown.map(r => `
+    <div class="list-item">
+      <div class="item-icon green">🛢️</div>
+      <div class="item-info">
+        <div class="item-title">${r.vehicle_id} · ${r.location||'General'}</div>
+        <div class="item-sub">${fmt(r.date)} · KM: ${r.km_reading||'—'} · ${fmtMoney(r.cost)}${r.next_due?' · Next: '+fmt(r.next_due):''}</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-icon" onclick="editGreasing('${r.id}')">✏️</button>
+        <button class="btn-icon" onclick="deleteItem('greasing','${r.id}',renderGreasing)">🗑️</button>
+      </div>
+    </div>`).join('');
+  if (shown.length < records.length) el.innerHTML += `<button class="load-more-btn" onclick="loadMoreItems('greasing',renderGreasing)">Load more</button>`;
+}
+function editGreasing(id) {
+  const r = DB.get('greasing').find(x=>x.id===id); if (!r) return;
+  document.getElementById('greasingEditId').value=id;
+  document.getElementById('gVehicle').value=r.vehicle_id;
+  document.getElementById('gDate').value=r.date;
+  document.getElementById('gLocation').value=r.location;
+  document.getElementById('gKm').value=r.km_reading;
+  document.getElementById('gMechanic').value=r.mechanic;
+  document.getElementById('gCost').value=r.cost;
+  document.getElementById('gNextDue').value=r.next_due;
+  openModal('greasingModal');
+}
+
+// ============================================================
+// SERVICE
+// ============================================================
+function saveService() {
+  const vehicle = document.getElementById('sVehicle').value;
+  if (!vehicle) { toast('Select vehicle!','error'); return; }
+  const records = DB.get('services');
+  const editId = document.getElementById('serviceEditId').value;
+  const obj = {
+    id:editId||uid(), vehicle_id:vehicle,
+    service_type:document.getElementById('sType').value,
+    service_date:document.getElementById('sDate').value,
+    next_service:document.getElementById('sNext').value,
+    parts_used:document.getElementById('sParts').value,
+    service_center:document.getElementById('sCenter').value,
+    mechanic:document.getElementById('sMechanic').value,
+    cost:document.getElementById('sCost').value,
+    km_reading:document.getElementById('sKm').value,
+    description:document.getElementById('sDesc').value,
+    created_at:editId?(records.find(r=>r.id===editId)||{}).created_at:now(), updated_at:now(),
+  };
+  if (editId) { const i=records.findIndex(r=>r.id===editId); records[i]=obj; }
+  else records.push(obj);
+  DB.set('services', records);
+  DB.idbSync('services', records);
+  if (obj.next_service) {
+    const rem = DB.get('reminders');
+    const title = `${obj.service_type} Due - ${vehicle}`;
+    if (!rem.some(r=>r.title===title&&r.status!=='done')) {
+      rem.push({id:uid(),title,vehicle,due_date:obj.next_service,priority:'medium',category:'Service Due',description:'',status:'pending',created_at:now(),updated_at:now()});
+      DB.set('reminders', rem);
+    }
+  }
+  closeModal('serviceModal');
+  ['serviceEditId','sParts','sCenter','sMechanic','sCost','sKm','sDesc'].forEach(id=>document.getElementById(id).value='');
+  renderService();
+  toast('Service record saved! 🔨','success');
+  log.save('services', obj.id);
+}
+function renderService() {
+  const q = (document.getElementById('serviceSearch')?.value||'').toLowerCase();
+  const records = DB.get('services').filter(r => !q || r.vehicle_id.toLowerCase().includes(q) || (r.service_type||'').toLowerCase().includes(q));
+  const el = document.getElementById('serviceList');
+  if (!records.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">🔨</div><div class="empty-text">No service records</div></div>'; return; }
+  const shown = paginate([...records].reverse(), 'service');
+  el.innerHTML = shown.map(r => `
+    <div class="list-item">
+      <div class="item-icon blue">🔨</div>
+      <div class="item-info">
+        <div class="item-title">${r.vehicle_id} · ${r.service_type}</div>
+        <div class="item-sub">${fmt(r.service_date)} · ${fmtMoney(r.cost)}${r.next_service?' · Next: '+fmt(r.next_service):''}</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-icon" onclick="editService('${r.id}')">✏️</button>
+        <button class="btn-icon" onclick="deleteItem('services','${r.id}',renderService)">🗑️</button>
+      </div>
+    </div>`).join('');
+  if (shown.length < records.length) el.innerHTML += `<button class="load-more-btn" onclick="loadMoreItems('service',renderService)">Load more</button>`;
+}
+function editService(id) {
+  const r = DB.get('services').find(x=>x.id===id); if (!r) return;
+  document.getElementById('serviceEditId').value=id;
+  document.getElementById('sVehicle').value=r.vehicle_id;
+  document.getElementById('sType').value=r.service_type;
+  document.getElementById('sDate').value=r.service_date;
+  document.getElementById('sNext').value=r.next_service;
+  document.getElementById('sParts').value=r.parts_used;
+  document.getElementById('sCenter').value=r.service_center;
+  document.getElementById('sMechanic').value=r.mechanic;
+  document.getElementById('sCost').value=r.cost;
+  document.getElementById('sKm').value=r.km_reading;
+  document.getElementById('sDesc').value=r.description;
+  openModal('serviceModal');
+}
+
+// ============================================================
+// DIESEL
+// ============================================================
+function calcDiesel() {
+  const l = parseFloat(document.getElementById('dLiters').value)||0;
+  const r = parseFloat(document.getElementById('dRate').value)||0;
+  document.getElementById('dTotal').value = (l*r).toFixed(2);
+}
+function saveDiesel() {
+  const vehicle = document.getElementById('dVehicle').value;
+  if (!vehicle) { toast('Select vehicle!','error'); return; }
+  const records = DB.get('diesel');
+  const editId = document.getElementById('dieselEditId').value;
+  const obj = {
+    id:editId||uid(), vehicle_id:vehicle,
+    date:document.getElementById('dDate').value,
+    driver:document.getElementById('dDriver').value,
+    km_before:document.getElementById('dKmBefore').value,
+    km_reading:document.getElementById('dKm').value,
+    liters:document.getElementById('dLiters').value,
+    rate:document.getElementById('dRate').value,
+    total_cost:document.getElementById('dTotal').value,
+    station:document.getElementById('dStation').value,
+    created_at:editId?(records.find(r=>r.id===editId)||{}).created_at:now(), updated_at:now(),
+  };
+  // Calc efficiency per fill
+  const kmDone = (parseInt(obj.km_reading)||0) - (parseInt(obj.km_before)||0);
+  obj.trip_efficiency = (kmDone > 0 && parseFloat(obj.liters) > 0) ? (kmDone / parseFloat(obj.liters)).toFixed(2) : null;
+
+  if (editId) { const i=records.findIndex(r=>r.id===editId); records[i]=obj; }
+  else records.push(obj);
+  DB.set('diesel', records);
+  DB.idbSync('diesel', records);
+  closeModal('dieselModal');
+  ['dieselEditId','dDriver','dKmBefore','dKm','dLiters','dRate','dTotal','dStation'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('dDate').value=today();
+  renderDiesel();
+  updateStats();
+  toast('Diesel log saved! ⛽','success');
+  log.save('diesel', obj.id);
+}
+function renderDiesel() {
+  const q = (document.getElementById('dieselSearch')?.value||'').toLowerCase();
+  const allRecords = DB.get('diesel');
+  const records = allRecords.filter(r => !q || r.vehicle_id.toLowerCase().includes(q) || (r.driver||'').toLowerCase().includes(q));
+  const el = document.getElementById('dieselList');
+
+  const totalL = allRecords.reduce((a,b)=>a+(parseFloat(b.liters)||0),0);
+  const totalC = allRecords.reduce((a,b)=>a+(parseFloat(b.total_cost)||0),0);
+  const avgRate = allRecords.length ? allRecords.reduce((a,b)=>a+(parseFloat(b.rate)||0),0)/allRecords.length : 0;
+  const effs = allRecords.filter(r=>r.trip_efficiency).map(r=>parseFloat(r.trip_efficiency));
+  const avgEff = effs.length ? (effs.reduce((a,b)=>a+b,0)/effs.length).toFixed(2) : '—';
+
+  document.getElementById('dieselSummary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;">
+      <div class="text-center"><div style="font-size:18px;font-weight:900;color:var(--orange)">${totalL.toFixed(0)}L</div><div class="text-muted">Total Fuel</div></div>
+      <div class="text-center"><div style="font-size:18px;font-weight:900;color:var(--success)">${fmtMoney(totalC)}</div><div class="text-muted">Total Cost</div></div>
+      <div class="text-center"><div style="font-size:18px;font-weight:900;color:var(--info)">${avgEff} <span style="font-size:10px;">km/L</span></div><div class="text-muted">Avg Efficiency</div></div>
+      <div class="text-center"><div style="font-size:18px;font-weight:900;color:var(--warning)">₹${avgRate.toFixed(0)}</div><div class="text-muted">Avg Rate/L</div></div>
+    </div>`;
+
+  // Monthly chart
+  renderFuelChart(allRecords);
+
+  log.load('diesel', records.length);
+  if (!records.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">⛽</div><div class="empty-text">No diesel records yet</div></div>'; return; }
+  const shown = paginate([...records].reverse(), 'diesel');
+  el.innerHTML = shown.map(r => `
+    <div class="list-item">
+      <div class="item-icon orange">⛽</div>
+      <div class="item-info">
+        <div class="item-title">${r.vehicle_id} · ${r.liters}L @ ₹${r.rate}/L</div>
+        <div class="item-sub">${r.driver||'—'} · ${fmt(r.date)} · ${fmtMoney(r.total_cost)}${r.trip_efficiency?' · '+r.trip_efficiency+' km/L':''}</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-icon" onclick="editDiesel('${r.id}')">✏️</button>
+        <button class="btn-icon" onclick="deleteItem('diesel','${r.id}',renderDiesel)">🗑️</button>
+      </div>
+    </div>`).join('');
+  if (shown.length < records.length) el.innerHTML += `<button class="load-more-btn" onclick="loadMoreItems('diesel',renderDiesel)">Load more</button>`;
+}
+
+// Canvas chart for monthly fuel usage
+function renderFuelChart(records) {
+  const card = document.getElementById('dieselChartCard');
+  if (!records.length) { card.style.display='none'; return; }
+  card.style.display='block';
+
+  const monthly = {};
+  records.forEach(r => {
+    if (!r.date) return;
+    const key = r.date.substr(0,7);
+    monthly[key] = (monthly[key]||0) + (parseFloat(r.liters)||0);
+  });
+  const keys = Object.keys(monthly).sort().slice(-6);
+  const vals = keys.map(k=>monthly[k]);
+  const maxVal = Math.max(...vals, 1);
+
+  card.innerHTML = `<div class="card-title" style="margin-bottom:10px;">📊 Monthly Fuel Usage (Last 6 Months)</div>
+    <canvas id="fuelCanvas" height="120" style="width:100%;display:block;"></canvas>`;
+
+  setTimeout(() => {
+    const canvas = document.getElementById('fuelCanvas');
+    if (!canvas) return;
+    canvas.width = canvas.offsetWidth;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = 120, pad = 30, barW = (W - pad*2) / (keys.length||1) * 0.6;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#2A2A2A';
+    ctx.fillRect(0,0,W,H);
+
+    keys.forEach((key, i) => {
+      const x = pad + i * ((W - pad*2) / keys.length) + ((W - pad*2) / keys.length - barW) / 2;
+      const barH = ((vals[i] / maxVal) * (H - 40));
+      const y = H - 20 - barH;
+      ctx.fillStyle = '#FF6B00';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, y, barW, barH, 3) : ctx.rect(x, y, barW, barH);
+      ctx.fill();
+      ctx.fillStyle = '#F5F5F5';
+      ctx.font = '9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(key.substr(5), x + barW/2, H - 6);
+      ctx.fillText(vals[i].toFixed(0)+'L', x + barW/2, y - 3);
+    });
+  }, 50);
+}
+
+function editDiesel(id) {
+  const r = DB.get('diesel').find(x=>x.id===id); if (!r) return;
+  document.getElementById('dieselEditId').value=id;
+  document.getElementById('dVehicle').value=r.vehicle_id;
+  document.getElementById('dDate').value=r.date;
+  document.getElementById('dDriver').value=r.driver;
+  document.getElementById('dKmBefore').value=r.km_before||'';
+  document.getElementById('dKm').value=r.km_reading;
+  document.getElementById('dLiters').value=r.liters;
+  document.getElementById('dRate').value=r.rate;
+  document.getElementById('dTotal').value=r.total_cost;
+  document.getElementById('dStation').value=r.station;
+  openModal('dieselModal');
+}
+
+// ============================================================
+// BILTY
+// ============================================================
+function calcBilty() {
+  const rate=parseFloat(document.getElementById('bRate').value)||0;
+  const gst=parseFloat(document.getElementById('bGst').value)||0;
+  const load=parseFloat(document.getElementById('bLoading').value)||0;
+  const unload=parseFloat(document.getElementById('bUnloading').value)||0;
+  document.getElementById('bTotal').value = (rate + rate*gst/100 + load + unload).toFixed(2);
+}
+function saveBilty() {
+  const no = document.getElementById('bNo').value.trim();
+  const truck = document.getElementById('bTruck').value;
+  if (!no || !truck) { toast('Bilty No and Truck required!','error'); return; }
+  const records = DB.get('bilty');
+  const editId = document.getElementById('biltyEditId').value;
+  const obj = {
+    id:editId||uid(), bilty_no:no, truck_number:truck,
+    date:document.getElementById('bDate').value,
+    driver:document.getElementById('bDriver').value,
+    client_name:document.getElementById('bClient').value,
+    consignee:document.getElementById('bConsignee').value,
+    material_type:document.getElementById('bMaterial').value,
+    weight:document.getElementById('bWeight').value,
+    origin:document.getElementById('bOrigin').value,
+    destination:document.getElementById('bDest').value,
+    freight_rate:document.getElementById('bRate').value,
+    gst:document.getElementById('bGst').value,
+    loading_charges:document.getElementById('bLoading').value,
+    unloading_charges:document.getElementById('bUnloading').value,
+    total:document.getElementById('bTotal').value,
+    invoice_no:document.getElementById('bInvoice').value,
+    eway_bill:document.getElementById('bEway').value,
+    lr_no:document.getElementById('bLR').value,
+    order_no:document.getElementById('bOrder').value,
+    bank_details:document.getElementById('bBank').value,
+    remarks:document.getElementById('bRemarks').value,
+    created_at:editId?(records.find(r=>r.id===editId)||{}).created_at:now(), updated_at:now(),
+  };
+  if (editId) { const i=records.findIndex(r=>r.id===editId); records[i]=obj; }
+  else records.push(obj);
+  DB.set('bilty', records);
+  DB.idbSync('bilty', records);
+  closeModal('biltyModal');
+  resetBiltyForm();
+  renderBilty();
+  updateStats();
+  renderDashboard();
+  toast('Bilty saved! 📄','success');
+  log.save('bilty', obj.id);
+}
+function resetBiltyForm() {
+  ['biltyEditId','bNo','bDriver','bClient','bConsignee','bMaterial','bWeight','bOrigin','bDest','bRate','bLoading','bUnloading','bTotal','bInvoice','bEway','bLR','bOrder','bBank','bRemarks'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('bDate').value=today();
+  document.getElementById('bGst').value='18';
+  document.getElementById('biltyModalTitle').textContent='📄 New Bilty';
+}
+function renderBilty() {
+  const q = (document.getElementById('biltySearch')?.value||'').toLowerCase();
+  const records = DB.get('bilty').filter(r => !q || r.bilty_no.toLowerCase().includes(q) || r.truck_number.toLowerCase().includes(q) || (r.client_name||'').toLowerCase().includes(q));
+  const el = document.getElementById('biltyList');
+  log.load('bilty', records.length);
+  if (!records.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📄</div><div class="empty-text">No bilties found</div></div>'; return; }
+  const shown = paginate([...records].reverse(), 'bilty');
+  el.innerHTML = shown.map(b => `
+    <div class="list-item" onclick="viewBilty('${b.id}')">
+      <div class="item-icon blue">📄</div>
+      <div class="item-info">
+        <div class="item-title">${b.bilty_no} · ${b.truck_number}</div>
+        <div class="item-sub">${b.origin||'—'} → ${b.destination||'—'} · ${fmt(b.date)}</div>
+      </div>
+      <div class="item-actions">
+        <span class="badge badge-orange">${fmtMoney(b.total)}</span>
+        <button class="btn-icon" onclick="event.stopPropagation();editBilty('${b.id}')">✏️</button>
+        <button class="btn-icon" onclick="event.stopPropagation();deleteItem('bilty','${b.id}',renderBilty)">🗑️</button>
+      </div>
+    </div>`).join('');
+  if (shown.length < records.length) el.innerHTML += `<button class="load-more-btn" onclick="loadMoreItems('bilty',renderBilty)">Load more</button>`;
+}
+function viewBilty(id) {
+  const b = DB.get('bilty').find(x=>x.id===id); if (!b) return;
+  const rate=parseFloat(b.freight_rate)||0, gstAmt=rate*(parseFloat(b.gst)||18)/100;
+  document.getElementById('biltyViewContent').innerHTML = `
+    <div class="bilty-preview" id="biltyPrintArea">
+      <div class="bilty-header">
+        <div style="font-size:10px;color:#888;">Disputes subject to Jodhpur Jurisdiction only</div>
+        <div class="bilty-company">SHREE RAM LOGISTICS</div>
+        <div style="font-size:9px;">HEAD OFFICE: 23B/119 CHB Jodhpur, Behind Ashok Udyan - 342008 (RAJASTHAN)</div>
+        <div style="font-size:9px;">GSTIN: 08GOEPB9571R1Z2 | PAN: GOEPB9571R | Ph: 9462584978</div>
+      </div>
+      <table class="bilty-table">
+        <tr><td colspan="2"><b>LR No:</b> ${b.lr_no||b.bilty_no}</td><td><b>Date:</b> ${fmt(b.date)}</td><td><b>Truck:</b> ${b.truck_number}</td></tr>
+        <tr><td colspan="2"><b>Driver:</b> ${b.driver||'—'}</td><td><b>Invoice No:</b> ${b.invoice_no||'—'}</td><td><b>E-Way:</b> ${b.eway_bill||'—'}</td></tr>
+        <tr><td colspan="2"><b>Order No:</b> ${b.order_no||'—'}</td><td colspan="2"><b>Bilty No:</b> ${b.bilty_no}</td></tr>
+      </table>
+      <table class="bilty-table">
+        <tr><td style="width:50%"><b>CONSIGNOR (From)</b><br>${b.client_name||'—'}<br><small>${b.origin||'—'}</small></td>
+            <td style="width:50%"><b>CONSIGNEE (To)</b><br>${b.consignee||b.client_name||'—'}<br><small>${b.destination||'—'}</small></td></tr>
+      </table>
+      <table class="bilty-table">
+        <tr><th>Material</th><th>Weight</th><th>Rate</th><th>GST (${b.gst||18}%)</th><th>Loading</th><th>Unloading</th><th>TOTAL</th></tr>
+        <tr><td>${b.material_type||'—'}</td><td>${b.weight||'—'} Ton</td><td>₹${b.freight_rate||0}</td><td>₹${gstAmt.toFixed(0)}</td><td>₹${b.loading_charges||0}</td><td>₹${b.unloading_charges||0}</td><td><b>₹${b.total||0}</b></td></tr>
+      </table>
+      ${b.bank_details?`<div style="margin-top:6px;font-size:9px;border:1px solid #ccc;padding:4px;"><b>Bank Details:</b> ${b.bank_details}</div>`:''}
+      ${b.remarks?`<div style="margin-top:4px;font-size:9px;"><b>Remarks:</b> ${b.remarks}</div>`:''}
+      <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:10px;">
+        <div><b>Consignor Signature</b><br><br><br>___________________</div>
+        <div style="text-align:center;"><b>Material Received:</b><br>Date: ____________<br>Signature: ____________<br>Rubber Stamp</div>
+        <div style="text-align:right;"><b>For SHREE RAM LOGISTICS</b><br><br><br>___________________<br>Authorised Signatory</div>
+      </div>
+      <div style="margin-top:6px;font-size:8px;color:#888;border-top:1px solid #ccc;padding-top:4px;">
+        NOTE: Freight will be paid only if goods receiving receipt is submitted to office within 15 days. GST applicable as per rules. Kindly return the bilty with SEAL &amp; SIGN.
+      </div>
+    </div>`;
+  openModal('biltyViewModal');
+  log.info('Viewing bilty', b.bilty_no);
+}
+function printBilty() {
+  const content = document.getElementById('biltyPrintArea').innerHTML;
+  const win = window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>Bilty - SRL</title><style>@media print{body{margin:0;}}body{font-family:Arial,sans-serif;font-size:11px;padding:10px;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid #333;padding:4px 6px;}th{background:#333;color:#fff;}</style></head><body>${content}</body></html>`);
+  win.document.close();
+  setTimeout(()=>win.print(), 400);
+  log.info('Printing bilty');
+}
+function editBilty(id) {
+  const b = DB.get('bilty').find(x=>x.id===id); if (!b) return;
+  document.getElementById('biltyEditId').value=id;
+  document.getElementById('biltyModalTitle').textContent='✏️ Edit Bilty';
+  document.getElementById('bNo').value=b.bilty_no;
+  document.getElementById('bDate').value=b.date;
+  document.getElementById('bTruck').value=b.truck_number;
+  document.getElementById('bDriver').value=b.driver;
+  document.getElementById('bClient').value=b.client_name;
+  document.getElementById('bConsignee').value=b.consignee||'';
+  document.getElementById('bMaterial').value=b.material_type;
+  document.getElementById('bWeight').value=b.weight;
+  document.getElementById('bOrigin').value=b.origin;
+  document.getElementById('bDest').value=b.destination;
+  document.getElementById('bRate').value=b.freight_rate;
+  document.getElementById('bGst').value=b.gst;
+  document.getElementById('bLoading').value=b.loading_charges;
+  document.getElementById('bUnloading').value=b.unloading_charges;
+  document.getElementById('bTotal').value=b.total;
+  document.getElementById('bInvoice').value=b.invoice_no;
+  document.getElementById('bEway').value=b.eway_bill;
+  document.getElementById('bLR').value=b.lr_no||'';
+  document.getElementById('bOrder').value=b.order_no||'';
+  document.getElementById('bBank').value=b.bank_details;
+  document.getElementById('bRemarks').value=b.remarks;
+  openModal('biltyModal');
+}
+
+// ============================================================
+// REMINDERS
+// ============================================================
+let currentFilter = 'all';
+function filterReminders(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderReminders(filter);
+}
+function saveReminder() {
+  const title = document.getElementById('rTitle').value.trim();
+  const date = document.getElementById('rDate').value;
+  if (!title || !date) { toast('Title and date required!','error'); return; }
+  const records = DB.get('reminders');
+  const editId = document.getElementById('reminderEditId').value;
+  const obj = {
+    id:editId||uid(), title, due_date:date,
+    vehicle:document.getElementById('rVehicle').value,
+    priority:document.getElementById('rPriority').value,
+    category:document.getElementById('rCategory').value,
+    description:document.getElementById('rDesc').value,
+    status:'pending',
+    created_at:editId?(records.find(r=>r.id===editId)||{}).created_at:now(), updated_at:now(),
+  };
+  if (editId) { const i=records.findIndex(r=>r.id===editId); records[i]=obj; }
+  else records.push(obj);
+  DB.set('reminders', records);
+  DB.idbSync('reminders', records);
+  closeModal('reminderModal');
+  ['reminderEditId','rTitle','rDesc'].forEach(id=>document.getElementById(id).value='');
+  renderReminders(currentFilter);
+  updateStats();
+  renderDashboard();
+  toast('Reminder saved! 🔔','success');
+  log.save('reminders', obj.id);
+}
+function renderReminders(filter) {
+  let records = DB.get('reminders');
+  records = records.filter(r => {
+    const d = diffDays(r.due_date);
+    if (filter==='overdue') return r.status!=='done' && d < 0;
+    if (filter==='upcoming') return r.status!=='done' && d >= 0;
+    if (filter==='done') return r.status==='done';
+    return true;
+  });
+  records.sort((a,b) => {
+    if (a.status==='done' && b.status!=='done') return 1;
+    if (a.status!=='done' && b.status==='done') return -1;
+    return new Date(a.due_date) - new Date(b.due_date);
+  });
+  const el = document.getElementById('remindersList');
+  log.load('reminders ('+filter+')', records.length);
+  if (!records.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-text">No reminders in this category</div></div>'; return; }
+  const pc = {high:'badge-red',medium:'badge-yellow',low:'badge-green'};
+  el.innerHTML = records.map(r => {
+    const d = diffDays(r.due_date);
+    const cls = r.status==='done' ? '' : d<0 ? 'reminder-overdue' : d<7 ? 'reminder-upcoming' : 'reminder-ok';
+    const dtext = r.status==='done' ? 'Completed ✅' : d<0 ? `${Math.abs(d)}d overdue` : d===0 ? 'Due Today!' : `${d}d left`;
+    return `<div class="list-item ${cls}">
+      <div class="item-icon ${d<0&&r.status!=='done'?'red':'green'}">🔔</div>
+      <div class="item-info">
+        <div class="item-title">${r.title}</div>
+        <div class="item-sub">${r.category||'General'} · ${r.vehicle||'All'} · ${fmt(r.due_date)} · ${dtext}</div>
+      </div>
+      <div class="item-actions">
+        <span class="badge ${pc[r.priority]||'badge-blue'}">${r.priority}</span>
+        ${r.status!=='done'?`<button class="btn-icon" onclick="completeReminder('${r.id}')" title="Mark Done">✅</button>`:''}
+        <button class="btn-icon" onclick="deleteItem('reminders','${r.id}',()=>renderReminders(currentFilter))">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function completeReminder(id) {
+  const records = DB.get('reminders');
+  const r = records.find(x=>x.id===id);
+  if (r) {
+    r.status='done'; r.updated_at=now();
+    DB.set('reminders', records);
+    DB.idbSync('reminders', records);
+    renderReminders(currentFilter);
+    updateStats();
+    renderDashboard();
+    toast('Marked as done! Great work! ✅','success');
+    log.info('Reminder completed', id);
+  }
+}
+
+// ============================================================
+// REPORTS
+// ============================================================
+function renderReports() {
+  const vehicles=DB.get('vehicles'), diesel=DB.get('diesel'), services=DB.get('services'), tyres=DB.get('tyres'), bilty=DB.get('bilty');
+  const tDiesel=diesel.reduce((a,b)=>a+(parseFloat(b.total_cost)||0),0);
+  const tService=services.reduce((a,b)=>a+(parseFloat(b.cost)||0),0);
+  const tTyre=tyres.reduce((a,b)=>a+(parseFloat(b.cost)||0),0);
+  const tFreight=bilty.reduce((a,b)=>a+(parseFloat(b.total)||0),0);
+  const net = tFreight - tDiesel - tService - tTyre;
+
+  const docStatus = (d) => !d ? '—' : diffDays(d)<0 ? '🔴 Expired' : diffDays(d)<30 ? '🟡 Soon' : '🟢 Valid';
+
+  document.getElementById('reportsContent').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card orange"><div class="stat-number">${vehicles.length}</div><div class="stat-label">Total Vehicles</div></div>
+      <div class="stat-card blue"><div class="stat-number">${bilty.length}</div><div class="stat-label">Total Bilties</div></div>
+      <div class="stat-card green"><div class="stat-number">${diesel.length}</div><div class="stat-label">Fuel Logs</div></div>
+      <div class="stat-card red"><div class="stat-number">${services.length}</div><div class="stat-label">Services</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">💰 Financial Summary</div>
+      <div class="info-row"><span class="info-label">Total Freight Revenue</span><span class="info-value" style="color:var(--success)">${fmtMoney(tFreight)}</span></div>
+      <div class="info-row"><span class="info-label">Diesel Cost</span><span class="info-value" style="color:var(--danger)">${fmtMoney(tDiesel)}</span></div>
+      <div class="info-row"><span class="info-label">Service Cost</span><span class="info-value" style="color:var(--danger)">${fmtMoney(tService)}</span></div>
+      <div class="info-row"><span class="info-label">Tyre Cost</span><span class="info-value" style="color:var(--danger)">${fmtMoney(tTyre)}</span></div>
+      <div class="info-row" style="border-bottom:none;"><span class="info-label" style="font-weight:700;">Net Profit/Loss</span><span class="info-value" style="color:${net>=0?'var(--success)':'var(--danger)'};font-size:16px;font-weight:900;">${fmtMoney(net)}</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">⛽ Fleet Fuel Summary</div>
+      ${vehicles.map(v => {
+        const vd=diesel.filter(d=>d.vehicle_id===v.vehicle_number);
+        const vl=vd.reduce((a,b)=>a+(parseFloat(b.liters)||0),0);
+        const vc=vd.reduce((a,b)=>a+(parseFloat(b.total_cost)||0),0);
+        const effs=vd.filter(r=>r.trip_efficiency).map(r=>parseFloat(r.trip_efficiency));
+        const avgE=effs.length?(effs.reduce((a,b)=>a+b,0)/effs.length).toFixed(1)+'km/L':'—';
+        return `<div class="info-row"><span class="info-label">${v.vehicle_number}</span><span class="info-value">${vl.toFixed(0)}L · ${fmtMoney(vc)} · ${avgE}</span></div>`;
+      }).join('')||'<div class="text-muted text-center">No vehicles</div>'}
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">📋 Document Status</div>
+      ${vehicles.map(v => `
+        <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div style="font-weight:700;margin-bottom:6px;font-size:14px;">${v.vehicle_number}</div>
+          <div style="font-size:11px;display:flex;flex-wrap:wrap;gap:8px;">
+            <span>Insurance: ${docStatus(v.insurance_expiry)}</span>
+            <span>Permit: ${docStatus(v.permit_expiry)}</span>
+            <span>PUC: ${docStatus(v.pollution_expiry)}</span>
+          </div>
+        </div>`).join('')||'<div class="text-muted text-center">No vehicles</div>'}
+    </div>`;
+  log.info('Reports rendered');
+}
+
+// ============================================================
+// DELETE
+// ============================================================
+function deleteItem(table, id, cb) {
+  if (!confirm('Delete this record? This cannot be undone.')) return;
+  const records = DB.get(table).filter(r=>r.id!==id);
+  DB.set(table, records);
+  DB.idbSync(table, records);
+  if (cb) cb();
+  updateStats();
+  renderDashboard();
+  toast('Deleted!','success');
+  log.del(table, id);
+}
+
+// ============================================================
+// BACKUP
+// ============================================================
+function exportData() {
+  const data = {_app:'SRL Track Pro v2', _exported:now()};
+  TABLES.forEach(k => data[k]=DB.get(k));
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`SRL-Backup-${today()}.json`; a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup exported! Keep it safe. 💾','success');
+  log.info('Data exported', today());
+}
+function importData(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      let count = 0;
+      TABLES.forEach(k => { if (data[k]) { DB.set(k, data[k]); DB.idbSync(k, data[k]); count += data[k].length; } });
+      updateStats(); renderDashboard(); smartReminderEngine();
+      toast(`Backup imported! ${count} records restored. ✅`,'success');
+      log.info('Data imported', count, 'records');
+    } catch(err) { toast('Invalid backup file!','error'); log.error('Import failed', err); }
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+function clearAllData() {
+  if (!confirm('⚠️ Delete ALL data permanently? This CANNOT be undone!')) return;
+  if (!confirm('Last chance — are you absolutely sure?')) return;
+  TABLES.forEach(k => { DB.set(k,[]); if (idb) { try { const tx=idb.transaction(k,'readwrite'); tx.objectStore(k).clear(); } catch(e){} } });
+  updateStats(); renderDashboard();
+  toast('All data cleared.','warning');
+  log.warn('ALL DATA CLEARED');
+}
+function backupToGDrive() {
+  toast('Opening Google Drive...','info');
+  const data = {_app:'SRL Track Pro v2', _exported:now()};
+  TABLES.forEach(k => data[k]=DB.get(k));
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`SRL-Backup-${today()}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  setTimeout(()=>{ try{ window.open('https://drive.google.com/drive/my-drive','_blank'); }catch(e){} toast('Save the downloaded file to your Google Drive!','info'); }, 600);
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function showSettings() { updateStorageInfo(); openModal('settingsModal'); }
+
+// ============================================================
+// PWA
+// ============================================================
+let deferredPrompt;
+function setupPWA() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBanner').classList.add('show');
+    log.info('PWA install prompt available');
+  });
+  window.addEventListener('appinstalled', () => {
+    document.getElementById('installBanner').classList.remove('show');
+    toast('App installed successfully! 📱','success');
+    log.info('PWA installed');
+  });
+}
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(choice => {
+      if (choice.outcome==='accepted') toast('Installing SRL Track Pro... 📲','success');
+      deferredPrompt = null;
+    });
+  } else {
+    toast('To install: tap browser menu → "Add to Home Screen"','info');
+  }
+}
+
+// ============================================================
+// AI ASSISTANT - Sabi
+// ============================================================
+let aiOpen = false;
+const aiPersonality = {
+  greet: ["Hey there! 👋","What's up! 😄","Hello boss! 🚛","Hey! Ready to help! 💪"],
+  affirm: ["Sure thing!","On it!","Absolutely!","Let's go!","No problem!"],
+  dunno: ["Hmm, not sure about that one.","That's a tricky one!","Let me think... nope, can't figure that out 😅"],
+};
+const rand = (arr) => arr[Math.floor(Math.random()*arr.length)];
+
+function toggleAI() {
+  aiOpen = !aiOpen;
+  document.getElementById('aiPanel').classList.toggle('open', aiOpen);
+  document.getElementById('aiFab').style.display = aiOpen ? 'none' : 'flex';
+  if (aiOpen) setTimeout(()=>document.getElementById('aiInput').focus(), 350);
+}
+function sendAI() {
+  const inp = document.getElementById('aiInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  addAIMsg(msg, 'user');
+  inp.value = '';
+  const typingEl = addAIMsg('...', 'bot typing');
+  setTimeout(() => {
+    typingEl.remove();
+    addAIMsg(processAI(msg), 'bot');
+  }, 600);
+}
+function addAIMsg(text, type) {
+  const el = document.createElement('div');
+  el.className = `ai-msg ${type}`;
+  el.innerHTML = text;
+  const c = document.getElementById('aiMessages');
+  c.appendChild(el);
+  c.scrollTop = c.scrollHeight;
+  return el;
+}
+
+function processAI(rawMsg) {
+  const msg = rawMsg.toLowerCase();
+  const v = DB.get('vehicles'), b=DB.get('bilty'), d=DB.get('diesel'), rem=DB.get('reminders'), t=DB.get('tyres'), s=DB.get('services');
+  const overdue = rem.filter(r=>r.status!=='done'&&diffDays(r.due_date)<0);
+
+  // Greetings
+  if (/^(hi|hello|hey|namaste|hanji|bhai|boss)/.test(msg)) {
+    return `${rand(aiPersonality.greet)} I'm Sabi, your SRL fleet assistant. What can I do for you today? You can ask me to open any section or get fleet stats! 😄`;
+  }
+
+  // Navigation commands
+  if (msg.includes('dashboard') || msg.includes('home') || msg.includes('ghar')) {
+    toggleAI(); openPage('dashboardPage');
+    return `${rand(aiPersonality.affirm)} Taking you to the dashboard right now! 🏠`;
+  }
+  if (msg.includes('vehicle') || msg.includes('truck') || msg.includes('gaadi')) {
+    // Check for specific vehicle number
+    for (const veh of v) {
+      if (msg.includes(veh.vehicle_number.toLowerCase())) {
+        toggleAI(); openVehicleProfile(veh.id);
+        return `${rand(aiPersonality.affirm)} Opening the full profile for ${veh.vehicle_number}! Let me pull up all the details. 🚛`;
+      }
+    }
+    toggleAI(); openPage('vehiclesPage');
+    return `${rand(aiPersonality.affirm)} Opening the vehicles section! You've got ${v.length} truck${v.length!==1?'s':''} in the fleet right now. 🚛`;
+  }
+  if (msg.includes('tyre') || msg.includes('tire') || msg.includes('wheel')) {
+    toggleAI(); openPage('tyresPage');
+    const worn = t.filter(r=>getTyreLifeInfo(r).pct>80).length;
+    return `${rand(aiPersonality.affirm)} Opening tyre records! ${worn>0?`⚠️ Heads up — ${worn} tyre(s) are showing high wear. Might want to check those.`:'All tyres looking fine!'} 🔧`;
+  }
+  if (msg.includes('grease') || msg.includes('greasing') || msg.includes('lubrication')) {
+    toggleAI(); openPage('greasingPage');
+    return `${rand(aiPersonality.affirm)} Opening greasing records — keeping those axles smooth! 🛢️`;
+  }
+  if (msg.includes('service') || msg.includes('maintenance') || msg.includes('repair')) {
+    toggleAI(); openPage('servicePage');
+    return `${rand(aiPersonality.affirm)} Opening service history. Better to stay on top of maintenance than deal with breakdowns! 🔨`;
+  }
+  if (msg.includes('diesel') || msg.includes('fuel') || msg.includes('petrol') || msg.includes('petro')) {
+    toggleAI(); openPage('dieselPage');
+    const totalL = d.reduce((a,b)=>a+(parseFloat(b.liters)||0),0);
+    const totalC = d.reduce((a,b)=>a+(parseFloat(b.total_cost)||0),0);
+    return `${rand(aiPersonality.affirm)} Opening diesel log! Total fuel so far: ${totalL.toFixed(0)}L costing ${fmtMoney(totalC)}. ⛽`;
+  }
+  if (msg.includes('bilty') || msg.includes('invoice') || msg.includes('consignment') || msg.includes('challan')) {
+    toggleAI(); openPage('biltyPage');
+    return `${rand(aiPersonality.affirm)} Opening bilty management — ${b.length} bilties on record! 📄`;
+  }
+  if (msg.includes('reminder') || msg.includes('alert') || msg.includes('expiry') || msg.includes('due')) {
+    toggleAI(); openPage('remindersPage');
+    return `${rand(aiPersonality.affirm)} Opening reminders! ${overdue.length>0?`⚠️ You have ${overdue.length} overdue item${overdue.length!==1?'s':''}. Let's get those sorted first!`:'Looking good — nothing overdue! 🟢'} 🔔`;
+  }
+  if (msg.includes('report') || msg.includes('analytics') || msg.includes('summary') || msg.includes('stats')) {
+    toggleAI(); openPage('reportsPage');
+    const tFreight=b.reduce((a,c)=>a+(parseFloat(c.total)||0),0);
+    const tCost=d.reduce((a,c)=>a+(parseFloat(c.total_cost)||0),0)+s.reduce((a,c)=>a+(parseFloat(c.cost)||0),0);
+    return `${rand(aiPersonality.affirm)} Opening reports! Quick peek: Freight revenue = ${fmtMoney(tFreight)}, Operating costs = ${fmtMoney(tCost)}. Net = ${fmtMoney(tFreight-tCost)}. 📊`;
+  }
+
+  // Stats queries
+  if (msg.includes('how many') || msg.includes('kitne') || msg.includes('count')) {
+    if (msg.includes('vehicle') || msg.includes('truck')) return `You've got ${v.length} vehicle${v.length!==1?'s':''} in the fleet right now! 🚛`;
+    if (msg.includes('bilty')) return `There are ${b.length} bilties on record. ${b.length>0?'Latest: '+b[b.length-1]?.bilty_no:'Go ahead and add your first one!'}`;
+    if (msg.includes('reminder') || msg.includes('alert')) return `Total ${rem.length} reminders. ${overdue.length} are overdue right now. 🔔`;
+  }
+
+  // Overdue check
+  if (msg.includes('overdue') || msg.includes('expire') || msg.includes('pending')) {
+    if (!overdue.length) return "Great news! 🎉 Nothing is overdue right now. The fleet is in good shape!";
+    return `⚠️ You have ${overdue.length} overdue item${overdue.length!==1?'s':''}:\n${overdue.slice(0,3).map(r=>`• ${r.title}`).join('\n')}${overdue.length>3?`\n...and ${overdue.length-3} more.`:''}`;
+  }
+
+  // Help
+  if (msg.includes('help') || msg.includes('what can') || msg.includes('kya')) {
+    return `I can help you navigate the app and get quick info! Try saying:\n\n🚛 "Open vehicles"\n📄 "Show bilty"\n⛽ "Diesel log"\n🔔 "Any reminders?"\n📊 "Show reports"\n🔢 "How many trucks?"\n\nOr ask me for a specific vehicle like "Show RJ19GF7932"! 😄`;
+  }
+
+  // Specific vehicle lookup by number
+  for (const veh of v) {
+    if (msg.includes(veh.vehicle_number.toLowerCase())) {
+      const vt=t.filter(x=>x.vehicle_id===veh.vehicle_number);
+      const vd=d.filter(x=>x.vehicle_id===veh.vehicle_number);
+      const insD=diffDays(veh.insurance_expiry);
+      return `🚛 <b>${veh.vehicle_number}</b> info:\n• Config: ${veh.configuration}\n• Tonnage: ${veh.tonnage_capacity}T\n• Tyre records: ${vt.length}\n• Fuel logs: ${vd.length}\n• Insurance: ${insD<0?'🔴 EXPIRED':'insD<30?🟡 '+insD+'d left':'🟢 Valid'}\n\nWant me to open the full profile?`;
+    }
+  }
+
+  // Default
+  return `${rand(aiPersonality.dunno)} I didn't quite catch that. Try asking me to "open vehicles", "show reminders", "open bilty", or "how many trucks?". I'm still learning! 😅`;
+}
+document.getElementById('aiInput').addEventListener('keydown', e => { if(e.key==='Enter') sendAI(); });
+
+function startVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    toast('Voice input not supported in this browser. Try Chrome!','warning'); return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const r = new SR();
+  r.lang='en-IN'; r.interimResults=false; r.maxAlternatives=1;
+  r.onstart = () => toast('🎤 Listening... speak now!','info');
+  r.onresult = (e) => { document.getElementById('aiInput').value=e.results[0][0].transcript; sendAI(); };
+  r.onerror = (e) => { toast('Voice recognition failed: '+e.error,'error'); log.error('Voice error', e.error); };
+  r.start();
+  log.info('Voice recognition started');
+}
+
+// ============================================================
+// SERVICE WORKER (inline)
+// ============================================================
+if ('serviceWorker' in navigator) {
+  const SW = `
+const CACHE='srl-track-pro-v2';
+const ASSETS=['.','./index.html','./manifest.json'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>{
+    return Promise.allSettled(ASSETS.map(a=>c.add(a).catch(()=>{})));
+  }).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  e.respondWith(caches.match(e.request).then(r=>{
+    if(r)return r;
+    return fetch(e.request).then(resp=>{
+      if(!resp||resp.status!==200||resp.type==='opaque')return resp;
+      const clone=resp.clone();
+      caches.open(CACHE).then(c=>c.put(e.request,clone));
+      return resp;
+    }).catch(()=>caches.match('./index.html'));
+  }));
+});`;
+  const blob = new Blob([SW], {type:'application/javascript'});
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).then(reg => {
+    log.info('Service Worker registered', reg.scope);
+  }).catch(err => log.warn('SW registration failed', err));
+}
+
+// ============================================================
+// INIT DEFAULTS
+// ============================================================
+['tDate','gDate','sDate','dDate','bDate'].forEach(id => { const el=document.getElementById(id); if(el) el.value=today(); });
+
+// Splash → Login
+setTimeout(() => {
+  const splash = document.getElementById('splash');
+  splash.classList.add('hide');
+  setTimeout(() => { splash.style.display='none'; showScreen('loginScreen'); }, 500);
+}, 3200);
+
+log.info('SRL Track Pro v2.0 loaded ✅');
+log.info('Storage keys:', Object.keys(localStorage).filter(k=>k.startsWith('srl_')));
+</script>
+</body>
+</html>
